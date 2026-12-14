@@ -208,7 +208,7 @@ function runner(){var ok=function(){},ko=function(){};var p=new Proxy({},{get:fu
   return function(){var a=[].slice.call(arguments);call(k,a).then(function(x){ok(x)},function(e){ko(e)})}}});return p}
 window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})}};
 window.GMA_CALL=call;window.GMA_URL=API;
-
+if(!r){location.replace('/registrace/');return}
 })();</script>
 <script>
 {
