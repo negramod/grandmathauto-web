@@ -249,7 +249,7 @@ const target=k=>{const m=cfg(k).mix;return ORDER.reduce((s,t)=>s+(+m[t]||0),0)||
 function parseSum(v){return v.filter(r=>r&&r[0]&&r[0]!=='kid'&&r[1]).map(r=>({kid:r[0],date:r[1],n:+r[2]||0,ok:+r[3]||0,w:+r[4],mn:+r[5]||0,done:+r[6]||0,row:+r[7]||0}))}
 // detailní příklady jen od řádku, kde začíná období posledních 14 dní
 function parseRows(v){
-  return v.filter(r=>r&&r[1]&&r[1]!=='kid').map(r=>({time:(r[0]||'').slice(11,16),kid:r[1],date:r[2]||'',t:r[3],q:r[4]||'',ans:r[5]||'',given:r[6]||'',ok:r[7]==='1',ms:+r[8]||0,lm:r[3]==='lattice'?{cell:+r[9]||0,diag:+r[10]||0,res:+r[11]||0}:null,target:+r[12]||10}));
+  return v.filter(r=>r&&r[1]&&r[1]!=='kid').map(r=>({time:(r[0]||'').slice(11,16),kid:r[1],date:r[2]||'',t:r[3],q:r[4]||'',ans:r[5]||'',given:r[6]||'',ok:r[7]==='1',ms:+r[8]||0,lm:r[3]==='lattice'?{cell:+r[9]||0,diag:+r[10]||0,res:+r[11]||0}:null,target:+r[12]||10,id:r[13]||(r[0]+r[1]+r[4]),seq:+r[14]||0,hz:r[15]==='1'}));
 }
 function parseCfg(v){configs={};kidUrl='';cfgRow={};cfgLast=Math.max(4,v.length);v.forEach((r,i)=>{if(!r||!r[0])return;cfgRow[r[0]]=i+1;if(r[1]&&r[0]!=='odkaz_pro_deti'&&r[0]!=='klic'){try{configs[r[0]]=JSON.parse(r[1])}catch(e){}}if(r[0]==='odkaz_pro_deti')kidUrl=r[1]||''})}
 
@@ -318,16 +318,16 @@ function render(){
     const m=c.mix,fld=(lab,name,val,min,max)=>`<label for="${k}-${name}">${lab}</label><input id="${k}-${name}" data-f="${name}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${esc(val)}">`;
     return `<article class="card kcard" style="--k:${c.color}" ${k!==selKid?'hidden':''}>
       <div class="khead"><span class="av">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><div><span class="gl">${esc((c.grade||KIDS[k].grade||2)+'. třída')}</span><h2>${esc(c.name)}</h2></div></div><div class="wl"><div class="st">${starsHTML(tdm.w)}</div><span>${tn===0?'Dnes ještě nepočítal.':'Dnes '+tn+' '+(tn===1?'příklad':tn<5?'příklady':'příkladů')+' · '+(tdm.done?'splněné mise: '+tdm.done+(tdm.cell?' · teď v cele':''):tdm.cell?'zatčen, utíká z cely':'mise běží')}</span></div>
-      <div class="kpis"><div class="hi"><b>${tn}</b><span>příkladů dnes</span></div><div><b>${w7}</b><span>za posledních 7 dní</span></div><div><b>${totN}</b><span>příkladů celkem</span></div><div><b>${totN?Math.round(totOk/totN*100)+' %':'–'}</b><span>napoprvé správně</span></div></div>
+      <div class="kcols"><div class="kc1"><div class="kpis"><div class="hi"><b>${tn}</b><span>příkladů dnes</span></div><div><b>${w7}</b><span>za posledních 7 dní</span></div><div><b>${totN}</b><span>příkladů celkem</span></div><div><b>${totN?Math.round(totOk/totN*100)+' %':'–'}</b><span>napoprvé správně</span></div></div>
       <h3>Posledních 14 dní</h3><div class="bars">${bars}</div><div class="blab">${labs}</div>
       <p class="small mute">Zelená = napoprvé správně, červená = s chybou, čárkovaně = denní cíl.</p>
       <h3>Co mu nejde <span class="small mute">(14 dní)</span></h3>${ins.length?'<ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="small mute">Zatím nic výrazného – potřebuju víc spočítaných příkladů.</p>'}
-      <h3>Poslední chyby</h3><ul class="mist">${mist}</ul>
+      </div><div class="kc2"><h3>Poslední chyby</h3><div class="mistbox">${mistHTML(k)}</div>
       ${misCard(k,c)}
-      <details class="more"${tdy.length?' open':''}><summary>Dnes spočítal <span class="mute">(${tdy.length})</span></summary>${todayList}</details>
+      <details class="more"${tdy.length?' open':''}><summary>Spočítané příklady <span class="mute">(dnes ${tdy.length})</span></summary><div class="histbox">${histHTML(k)}</div></details>
       <details class="more"><summary>Podle typu příkladu</summary><p class="small mute" style="margin:0">posledních 14 dní · úspěšnost napoprvé · průměrný čas</p>${types}</details>
       <details class="more"><summary>Po dnech</summary>${dayTbl}</details>
-      </article>`}).join('');
+      </div></div></article>`}).join('');
   renderCat();
 }
 const ERR={needs_reauth:'Připojení Google Sheets vypršelo – obnovte ho v claude.ai v Nastavení → Konektory.',server_not_connected:'Chybí konektor Google Sheets – přidejte ho v claude.ai v Nastavení → Konektory.',not_in_manifest:'Přehled nemá povolený přístup ke Google Sheets. Otevřete ho znovu a přístup povolte.',approval_required:'Přehled potřebuje vaše povolení ke čtení Google Sheetu.',blocked_by_policy:'Konektor Google Sheets tady teď není k dispozici.'};
@@ -481,7 +481,7 @@ async function loadFam(){
   try{const d=await run('getFamilyData',T);
     $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
     setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
-    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();if(!window.__evOpen){window.__evOpen=1;ev('otevreno',BOOT.pages?'pages':'google')}$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);HEISTS=parseRows(d.heists||[]);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();if(!window.__evOpen){window.__evOpen=1;ev('otevreno',BOOT.pages?'pages':'google')}$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString(window.LG==='en'?'en-GB':'cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
@@ -489,6 +489,31 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ktab');if(!t)re
 $('#gear').onclick=()=>{const f=$('#fam'),open=f.hidden;f.hidden=!open;$('#gear').setAttribute('aria-expanded',open);if(open)f.scrollIntoView({behavior:'smooth',block:'start'})};
 $('#ml-copy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#ml-copy').textContent='Zkopírováno ✓'}catch(e){$('#ml-copy').textContent='Zkopírujte z adresního řádku'}};
 $('#ml-mail').href='mailto:?subject='+encodeURIComponent('Grand Math Auto – můj odkaz rodiče')+'&body='+encodeURIComponent('Přehled rodiče: '+location.href);
+let HEISTS=[];const OLD={},HN={},MN={};
+const dmy=d=>+d.slice(8)+'. '+(+d.slice(5,7))+'.';
+const hzTag=p=>p.hz?' <span class="hzt">krádež</span>':'';
+function histAll(k,mis){const o=OLD[k+(mis?'|m':'|a')]||{rows:[]};const seen={},out=[];
+  rows.filter(p=>p.kid===k).concat(HEISTS.filter(p=>p.kid===k),o.rows).forEach(p=>{if(!seen[p.id]){seen[p.id]=1;if(!mis||!p.ok)out.push(p)}});
+  return out.sort((x,y)=>(y.seq||0)-(x.seq||0)||(y.date+y.time<x.date+x.time?-1:1))}
+function histMore(k,mis){const o=OLD[k+(mis?'|m':'|a')];return !o||o.more}
+async function histLoad(k,mis,need){const key=k+(mis?'|m':'|a'),o=OLD[key]||(OLD[key]={rows:[],more:true});if(o.busy||!o.more)return;
+  if(histAll(k,mis).length>=need)return;o.busy=true;
+  try{const have=histAll(k,false).concat(histAll(k,true)).map(p=>p.seq).filter(Boolean),before=have.length?Math.min(...have):0;
+    const r=await run('getHistory',T,k,before,!!mis,mis?40:100);o.rows=o.rows.concat(parseRows(r.rows||[]));o.more=!!r.more}
+  catch(e){o.err=1}finally{o.busy=false}}
+function histHTML(k){const all=histAll(k,false),n=HN[k]||Math.max(15,all.filter(p=>p.date===today()).length),list=all.slice(0,n);let last='';
+  const body=list.map(p=>{const h=p.date!==last?`<tr class="dsep"><td colspan="4">${p.date===today()?'Dnes':esc(dmy(p.date))}</td></tr>`:'';last=p.date;
+    return h+`<tr><td class="mute">${esc(p.time)}</td><td>${esc(fq(p))}${hzTag(p)}</td><td class="n ${p.ok?'ok':'bad'}">${p.ok?'✓':'✗'+(p.given&&p.t!=='lattice'?' napsal '+esc(p.given):'')}</td><td class="n mute">${Math.round(p.ms/1000)} s</td></tr>`}).join('');
+  const more=all.length>n||histMore(k,false);
+  return (list.length?`<div class="today"><table class="tbl"><tbody>${body}</tbody></table></div>`:'<p class="small mute">Zatím nic.</p>')+(more?`<button type="button" class="ghost hmore" data-k="${esc(k)}" data-m="0">Načíst starší příklady</button>`:'')}
+function mistHTML(k){const all=histAll(k,true),n=MN[k]||8,list=all.slice(0,n);
+  const li=list.map(p=>`<li><b${fq(p).length>16?' class="lq"':''}>${esc(fq(p))}</b>${hzTag(p)} <span class="mute">· ${esc(TL[p.t]||p.t)} · ${esc(p.date.slice(8)+'.'+p.date.slice(5,7)+'.')}</span>${p.given&&p.t!=='lattice'?' – napsal '+esc(p.given):''}</li>`).join('')||'<li class="mute">Žádné chyby.</li>';
+  const more=all.length>n||histMore(k,true);
+  return `<ul class="mist">${li}</ul>`+(more&&list.length?`<button type="button" class="ghost hmore" data-k="${esc(k)}" data-m="1">Načíst starší chyby</button>`:'')}
+document.addEventListener('click',async e=>{const b=e.target.closest('.hmore');if(!b)return;const k=b.dataset.k,mis=b.dataset.m==='1';
+  if(mis)MN[k]=(MN[k]||8)+20;else HN[k]=(HN[k]||Math.max(15,histAll(k,false).filter(p=>p.date===today()).length))+30;
+  b.textContent='Načítám…';b.disabled=true;await histLoad(k,mis,mis?MN[k]:HN[k]);
+  const box=b.closest('.kcard');const sel=mis?'.mistbox':'.histbox';const el=box&&box.querySelector(sel);if(el)el.innerHTML=mis?mistHTML(k):histHTML(k)});
 function renderKidsOnly(){const c=catDirty;catDirty=true;render();catDirty=c}
 function renderFam(){const ks=Object.keys(KIDS);
   $('#fam-list').innerHTML=ks.length?ks.map(k=>{const c=KIDS[k];return `<div class="famrow" data-k="${esc(k)}"><span class="av" style="--k:${esc(c.color)}">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><input class="fr-name" maxlength="30" value="${esc(c.name)}" aria-label="Jméno"><select class="fr-grade" aria-label="Třída">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===(+c.grade||2)?'selected':''}>${g}. třída</option>`).join('')}</select><button class="ghost fr-save" type="button">Uložit</button><button class="ghost fr-del" type="button" aria-label="Smazat ${esc(c.name)}">Smazat</button></div>`}).join(''):'<p class="small mute">Zatím žádné dítě.</p>'}
@@ -627,6 +652,16 @@ table.cat:not(.all) tr.xg{display:none}
 .tyn .yes.act{background:#2be38a;border-color:#2be38a;color:#0f0820}.tyn .no.act{background:#ff5a7a33;border-color:#ff5a7a}
 .tfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.freq{display:flex;align-items:center;gap:6px;font:600 13px Barlow,sans-serif;color:var(--mute)}.freq b{color:var(--ink,#fff);min-width:18px;text-align:center}
 .ghost.sm{padding:6px 10px;min-height:34px;font-size:13px}
+
+.hzt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#ff2e8833;color:#ff9ad5;font:700 11px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}
+.tbl tr.dsep td{padding-top:14px;font:700 12px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--edge)}
+.hmore{display:block;margin:12px auto 4px;padding:9px 16px;font-size:14px}
+.hmore:disabled{opacity:.6}
+@media(min-width:1100px){
+  .app{max-width:1600px;padding-left:40px;padding-right:40px}
+  .kcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
+  .kc2>h3:first-child{margin-top:0}
+}
 </style>
 </body>
 </html>
