@@ -249,7 +249,7 @@ const target=k=>{const m=cfg(k).mix;return ORDER.reduce((s,t)=>s+(+m[t]||0),0)||
 function parseSum(v){return v.filter(r=>r&&r[0]&&r[0]!=='kid'&&r[1]).map(r=>({kid:r[0],date:r[1],n:+r[2]||0,ok:+r[3]||0,w:+r[4],mn:+r[5]||0,done:+r[6]||0,row:+r[7]||0}))}
 // detailní příklady jen od řádku, kde začíná období posledních 14 dní
 function parseRows(v){
-  return v.filter(r=>r&&r[1]&&r[1]!=='kid').map(r=>({time:(r[0]||'').slice(11,16),kid:r[1],date:r[2]||'',t:r[3],q:r[4]||'',ans:r[5]||'',given:r[6]||'',ok:r[7]==='1',ms:+r[8]||0,lm:r[3]==='lattice'?{cell:+r[9]||0,diag:+r[10]||0,res:+r[11]||0}:null,target:+r[12]||10,id:r[13]||(r[0]+r[1]+r[4]),seq:+r[14]||0,hz:r[15]==='1'}));
+  return v.filter(r=>r&&r[1]&&r[1]!=='kid').map(r=>({time:(r[0]||'').slice(11,16),kid:r[1],date:r[2]||'',t:r[3],q:r[4]||'',ans:r[5]||'',given:r[6]||'',ok:r[7]==='1',ms:+r[8]||0,lm:r[3]==='lattice'?{cell:+r[9]||0,diag:+r[10]||0,res:+r[11]||0}:null,target:+r[12]||10,id:r[13]||(r[0]+r[1]+r[4]),seq:+r[14]||0,hz:r[15]==='1',tz:r[15]==='2'}));
 }
 function parseCfg(v){configs={};kidUrl='';cfgRow={};cfgLast=Math.max(4,v.length);v.forEach((r,i)=>{if(!r||!r[0])return;cfgRow[r[0]]=i+1;if(r[1]&&r[0]!=='odkaz_pro_deti'&&r[0]!=='klic'){try{configs[r[0]]=JSON.parse(r[1])}catch(e){}}if(r[0]==='odkaz_pro_deti')kidUrl=r[1]||''})}
 
@@ -491,7 +491,7 @@ $('#ml-copy').onclick=async()=>{try{await navigator.clipboard.writeText(location
 $('#ml-mail').href='mailto:?subject='+encodeURIComponent('Grand Math Auto – můj odkaz rodiče')+'&body='+encodeURIComponent('Přehled rodiče: '+location.href);
 let HEISTS=[];const OLD={},HN={},MN={};
 const dmy=d=>+d.slice(8)+'. '+(+d.slice(5,7))+'.';
-const hzTag=p=>p.hz?' <span class="hzt">krádež</span>':'';
+const hzTag=p=>p.hz?' <span class="hzt">krádež</span>':p.tz?' <span class="hzt tzt">trezor</span>':'';
 function histAll(k,mis){const o=OLD[k+(mis?'|m':'|a')]||{rows:[]};const seen={},out=[];
   rows.filter(p=>p.kid===k).concat(HEISTS.filter(p=>p.kid===k),o.rows).forEach(p=>{if(!seen[p.id]){seen[p.id]=1;if(!mis||!p.ok)out.push(p)}});
   return out.sort((x,y)=>(y.seq||0)-(x.seq||0)||(y.date+y.time<x.date+x.time?-1:1))}
@@ -662,6 +662,7 @@ table.cat:not(.all) tr.xg{display:none}
   .kcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
   .kc2>h3:first-child{margin-top:0}
 }
+.hzt.tzt{background:#ffd23f2e;color:#ffd23f}
 </style>
 </body>
 </html>

@@ -1127,10 +1127,10 @@ function check(){
   const want=cur.answers[cur.si],v=cur.choices?typed:+typed;
   locked=true;
   if(String(v)===String(want)){beep(1);cur.fills[cur.si]=want;cur.si++;typed='';tries=0;
-    if(cur.si>=cur.answers.length){if(HZ){hzAnswer(true);return}if(TZ){drawStage('ok');locked=true;setTimeout(()=>tzEnd(true),700);return}if(PG){pgAnswer(true);return}drawStage('ok');record(cur.miss===0);setTimeout(()=>celebrate(solved()),250)}
+    if(cur.si>=cur.answers.length){if(HZ){hzAnswer(true);return}if(TZ){tzLog(true);drawStage('ok');locked=true;setTimeout(()=>tzEnd(true),700);return}if(PG){pgAnswer(true);return}drawStage('ok');record(cur.miss===0);setTimeout(()=>celebrate(solved()),250)}
     else{drawStage();locked=false}
     return}
-  if(TZ){tzWrong();return}
+  if(TZ){(TZ.g=TZ.g||[]).push(String(v));tzWrong();return}
   if(HZ){beep(0);const eq1=$('#eq');if(eq1)eq1.classList.add('shake');hzAnswer(false,String(v));return}
   if(PG){beep(0);const eq0=$('#eq');if(eq0)eq0.classList.add('shake');pgAnswer(false,String(v));return}
   const ws=cur.si;cur.given.push(v);tries++;cur.miss++;beep(0);bust();drawStage('no');const eq=$('#eq');if(eq){eq.classList.add('shake');requestAnimationFrame(()=>eq.querySelectorAll('.box.act').forEach(b=>b.classList.add('fade')))}
@@ -1142,6 +1142,12 @@ function check(){
 }
 function checkLat(v){
   const L=cur.L,st=L.steps[L.i];
+  if(HZ||PG){const fin=()=>{cur.answers=[];cur.si=0;cur.sol=cur.A+' × '+cur.B+' = '+cur.ans};
+    if(v===st.ans){beep(1);if(st.k==='t'||st.k==='o')L.fill[st.k+st.r+st.c]=v;if(st.k==='d')L.fill['d'+st.d]=v;
+      if(st.k==='r'){fin();typed='';HZ?hzAnswer(true):pgAnswer(true);return}
+      L.i++;tries=0;typed='';$('#stage').innerHTML=latSVG();latPrompt('');return}
+    beep(0);L.steps.forEach(x=>{if(x.k==='t'||x.k==='o')L.fill[x.k+x.r+x.c]=x.ans;if(x.k==='d')L.fill['d'+x.d]=x.ans});L.i=L.steps.length-1;
+    fin();typed='';HZ?hzAnswer(false,String(v)):pgAnswer(false,String(v));return}
   const kind=st.k==='t'||st.k==='o'?'cell':st.k==='d'?'diag':'res';
   const draw=()=>{$('#stage').innerHTML=latSVG()};
   if(v===st.ans){
@@ -1512,7 +1518,8 @@ function tzStart(){clearTimeout(window.__tzA);document.body.classList.add('tzon'
   const p=gen('mulseq',{grade:c.grade,max:Math.max(20,Math.min(100,c.max||100))});cur=p;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
   $('#ptype').textContent='FINÁLE';$('#pcta').textContent='Otevři trezor a ulož lup!';setPrompt('Zadej chybějící čísla z řady. Máš dva pokusy – jinak lup propadne.','');padMode();drawStage();tzHud()}
 function tzHud(){$('#pcnt').textContent='TREZOR · LUP '+money(TZ?TZ.amt:0);$('#pstars').innerHTML=''}
-function tzWrong(){beep(0);TZ.miss++;typed='';const eq=$('#eq');if(eq)eq.classList.add('shake');
+function tzLog(ok){try{if(!TZ||!cur||TZ.logged)return;TZ.logged=1;hzSave([{id:kid+'_tz_'+Date.now()+'_'+R(100,999),kid,date:today(),t:cur.t,q:qText(cur),ans:cur.ans,given:TZ.g||[],ok:ok&&!TZ.miss,ms:Date.now()-t0,at:Date.now(),target:10,tz:1}])}catch(e){}}
+function tzWrong(){beep(0);TZ.miss++;typed='';if(TZ.miss>=2)tzLog(false);const eq=$('#eq');if(eq)eq.classList.add('shake');
   if(TZ.miss<2){drawStage('no');setTimeout(()=>{if(!TZ)return;drawStage();locked=false;setPrompt('Vedle! Ještě jeden pokus.','pgfb')},500);locked=true;return}
   while(cur.si<cur.answers.length){cur.fills[cur.si]=cur.answers[cur.si];cur.rev[cur.si]=true;cur.si++}locked=true;drawStage();setPrompt('Trezor odolal, lup propadl. Kód byl: <b>'+esc(cur.answers.join(', '))+'</b>','pgfb');setTimeout(()=>tzEnd(false),2200)}
 function tzEnd(ok){ev(ok?'trezor_ok':'trezor_fail','$'+(LOOT?LOOT.amt:0));const lost=LOOT?LOOT.amt:0;TZ=null;cur=null;const t=bank(ok);bankedView(ok?'tz':'fail',t,lost)}
@@ -1598,7 +1605,7 @@ function hzNext(){if(!HZ)return;if(HZ.i>=HZ.list.length){hzEnd(true);return}
   const c=cfg(kid);const p=gen(HZ.list[HZ.i],c);cur=p;cur.src=null;cur.given=[];cur.si=0;cur.fills=[];cur.rev=[];cur.miss=0;typed='';tries=0;t0=Date.now();locked=false;latBad=false;
   $('#ptype').textContent=(TL[p.t]||'').toUpperCase();$('#pcta').textContent=CTA[p.t]||tl('Spočítej to!','Solve it!');setPrompt(cur.hint||HINT[p.t]||'','');padMode();drawStage();hud()}
 function hzHud(){$('#pcnt').textContent=tl('KRÁDEŽ','HEIST')+' · '+Math.min(HZ.i+1,10)+'/10';$('#pstars').innerHTML=`<span class="hzm">${tl('BEZ CHYBY','NO MISTAKES')}</span>`}
-function hzLog(ok,v){if(!HZ||!cur)return;try{HZ.log.push({id:kid+'_hz_'+Date.now()+'_'+R(100,999),kid,date:today(),t:cur.t,q:qText(cur),ans:cur.ans,given:ok?[]:[v],ok,ms:Date.now()-t0,at:Date.now(),target:10,hz:1,lm:cur.t==='lattice'&&cur.L?cur.L.miss:null});if(!ok)HZ.bad=curDesc()+' | napsal '+v}catch(e){}}
+function hzLog(ok,v){if(!HZ||!cur)return;try{HZ.log.push({id:kid+'_hz_'+Date.now()+'_'+R(100,999),kid,date:today(),t:cur.t,q:qText(cur),ans:cur.ans,given:ok?[]:[v],ok,ms:Date.now()-t0,at:Date.now(),target:10,hz:1,lm:cur.t==='lattice'&&cur.L?cur.L.miss:null});if(!ok)HZ.bad=cur.t+': '+qText(cur)+' = '+cur.ans+' | napsal '+v}catch(e){}}
 function hzSave(log){try{const q=(LS.get('pc_hzq',[])||[]).concat(log||[]).slice(-60);LS.set('pc_hzq',q);if(!q.length||!hasGS())return;google.script.run.withSuccessHandler(ids=>{ids=ids||[];LS.set('pc_hzq',(LS.get('pc_hzq',[])||[]).filter(p=>ids.indexOf(p.id)<0))}).withFailureHandler(()=>{}).saveProblems(q,FAM_T)}catch(e){}}
 function hzAnswer(ok,v){if(!HZ)return;locked=true;hzLog(ok,v);
   if(ok){HZ.ok++;drawStage('ok');setPrompt('<b style="color:var(--ok)">'+tl('Správně!','Correct!')+'</b>','');setTimeout(()=>{if(!HZ)return;HZ.i++;hzNext()},650);return}
