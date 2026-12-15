@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Přihlášení – Grand Math Auto</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a0d33">
+<link rel="icon" type="image/png" href="/hra/img/icon-180.png">
+<link rel="apple-touch-icon" href="/hra/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{color-scheme:dark;color:#fff;font:500 17px/1.5 Barlow,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(70% 40% at 50% 100%,#ffb04a40,transparent 70%),linear-gradient(180deg,#2a1840 0%,#5b2e7a 55%,#a8457a 100%) fixed}
+a{color:#ffd23f}
+.top{width:100%;max-width:460px;padding:28px 22px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{font:400 26px/0.9 Anton,Impact,sans-serif;text-transform:lowercase;color:#fff;text-decoration:none;letter-spacing:-.01em}
+.logo svg{display:block;width:96px;height:auto}
+.back{font:600 15px Barlow,sans-serif;color:#ffffffcc;text-decoration:none}
+.card{width:calc(100% - 32px);max-width:440px;margin:28px 16px 40px;padding:28px 24px;background:#1e1233f2;border:1px solid #ffffff29;border-radius:18px;box-shadow:0 20px 60px #0006}
+h1{font:400 34px/1.32 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 6px}
+.k{font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffd23f;margin:0 0 4px}
+p{margin:0 0 14px;color:#e9dcff}
+label{display:block;font:italic 800 14px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb3;margin:14px 0 6px}
+input{width:100%;font:600 18px Barlow,sans-serif;min-height:52px;border-radius:12px;border:1.5px solid #ffffff40;background:#120a2299;color:#fff;padding:0 14px}
+input:focus{outline:3px solid #ff2e88;outline-offset:1px;border-color:transparent}
+.btn{display:block;width:100%;margin-top:20px;min-height:54px;border:0;border-radius:14px;cursor:pointer;font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;color:#1a0d33;
+  background:linear-gradient(90deg,#ff2e88,#ffb04a);box-shadow:0 5px 0 #0007}
+.btn:disabled{opacity:.6;cursor:default}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:18px;font-size:15px}
+.links button{background:none;border:0;padding:0;color:#ffd23f;font:600 15px Barlow,sans-serif;text-decoration:underline;cursor:pointer;text-align:left}
+.msg{min-height:1.4em;margin-top:14px;font-weight:600}
+.msg.bad{color:#ff7a93}.msg.ok{color:#2ee6a6}
+.note{margin-top:22px;padding-top:16px;border-top:1px solid #ffffff1f;font-size:15px;color:#d2c0ee}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="/"><svg viewBox="0 0 120 74" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grand Math Auto">
+<path d="M104.515 0C106.556 0 108.211 1.65463 108.211 3.69572V27.3754C108.505 27.3575 108.801 27.3483 109.098 27.3483C112.066 27.3483 115.042 28.0289 117.181 30.1677C119.302 32.2887 120 35.2078 120 38.1399V48.9314C120 50.9725 118.345 52.6272 116.304 52.6272H107.361C106.856 52.6272 106.376 52.5257 105.938 52.3428C105.5 52.5256 105.019 52.6272 104.515 52.6272H95.5715C95.0061 52.6272 94.4705 52.4997 93.9914 52.2727C93.476 52.4279 92.9505 52.5591 92.4157 52.6661C91.258 52.8977 90.0083 52.9967 88.6972 52.9967C87.6498 52.9967 86.6007 52.9129 85.5872 52.7141C86.3403 53.739 86.9051 54.8946 87.2857 56.1558C87.6636 56.7355 87.8841 57.4272 87.8841 58.1707V69.6274C87.8841 71.6685 86.2294 73.3232 84.1884 73.3232H5.21118C3.17009 73.3232 1.51546 71.6685 1.51546 69.6274V58.1707C1.51546 56.6553 2.42777 55.3536 3.73289 54.7832V52.7011C3.73289 51.2311 4.60417 49.9007 5.95176 49.3133C7.30488 48.7235 8.86398 48.3363 10.5389 48.0851C12.1982 47.8155 13.8118 47.6747 15.3744 47.6747C17.6362 47.6748 19.7766 47.9867 21.7318 48.6954C22.3589 48.9149 22.9605 49.1789 23.5313 49.4887C23.9094 48.9973 24.408 48.6039 24.9833 48.3525V34.7267C24.3737 35.427 23.6483 36.0435 22.8351 36.5721L22.8355 36.5724C22.8349 36.5728 22.8342 36.5732 22.8337 36.5735C22.8273 36.5777 22.821 36.582 22.8146 36.5862L22.8142 36.5858C20.2246 38.2764 16.603 38.805 12.6762 38.805C11.7206 38.805 10.6717 38.7643 9.53596 38.6874C8.3667 38.6326 7.23326 38.5256 6.13799 38.3626C5.05894 38.2254 4.01297 38.0273 3.10996 37.7133C1.62414 37.1965 0.628344 35.7957 0.628344 34.2226V29.1225C0.628344 28.9498 0.640835 28.7787 0.664435 28.61C0.187806 27.6321 3.39341e-05 26.6008 0 25.6116C0 24.2843 0.335373 22.9696 1.09175 21.8141C0.357112 20.4103 0.110799 18.8566 0.110799 17.3699C0.11085 14.0497 1.41061 11.0838 4.32767 9.23099C6.83347 7.61563 9.98663 7.02186 13.3786 7.02186C13.9273 7.02187 14.5027 7.05144 15.0987 7.10343C15.7127 7.13246 16.3086 7.18707 16.8805 7.27306C17.1904 7.30508 17.5106 7.3431 17.8123 7.39143H24.6133C24.7619 7.39143 24.9095 7.40127 25.0554 7.41886C25.2014 7.40135 25.3498 7.39143 25.5004 7.39143H34.2594C34.7621 7.39143 35.2447 7.49261 35.6857 7.67727C35.7852 7.6496 35.8849 7.6218 35.9852 7.59535C37.3709 7.21077 38.795 7.02186 40.2465 7.02186C41.23 7.02186 42.1233 7.40662 42.7855 8.03313C43.6749 7.77649 44.623 7.58048 45.6114 7.43222C47.2706 7.16265 48.8839 7.02186 50.4465 7.02186C52.7084 7.02186 54.849 7.33375 56.8043 8.04251C57.4793 8.27878 58.1248 8.56656 58.7341 8.90762C59.4064 7.9886 60.4926 7.39143 61.7185 7.39143H70.1078C70.6189 7.39143 71.1089 7.49649 71.5558 7.68702C71.6929 7.64999 71.8308 7.6142 71.9694 7.57947C73.4095 7.1997 74.9136 7.02186 76.4645 7.02186C79.0763 7.02189 81.7756 7.70087 83.6751 9.81494C84.189 9.3742 84.7484 8.98026 85.3541 8.63838L85.5407 8.53552C87.4498 7.49605 89.5564 7.02188 91.7646 7.02186L91.8754 7.02294V3.69572C91.8754 1.65463 93.53 0 95.5711 0H104.515Z" fill="#120A22"/>
+<path d="M15.3745 51.3705C17.3208 51.3705 19.0331 51.6416 20.5113 52.1836C21.9896 52.701 23.1477 53.5143 23.9854 54.623C24.8231 55.707 25.2418 57.0991 25.2418 58.7991V69.2579H17.4071L17.0376 68.0012C16.4463 68.4693 15.6823 68.8636 14.7461 69.1839C13.8345 69.4795 12.7133 69.6274 11.3828 69.6274C10.2742 69.6274 9.25166 69.4305 8.31545 69.0363C7.3792 68.6421 6.62788 68.0136 6.0612 67.1512C5.49454 66.2889 5.21127 65.168 5.21126 63.7883C5.21126 61.8172 5.82721 60.3264 7.05912 59.3163C8.31567 58.3062 10.2374 57.8012 12.8243 57.8012H16.7416V57.6164C16.7416 57.3454 16.4831 57.1111 15.9657 56.914C15.4483 56.6923 14.6597 56.5816 13.6003 56.5816C12.664 56.5816 11.6415 56.668 10.5329 56.8404C9.44887 56.9882 8.41416 57.2099 7.42869 57.5056V52.7011C8.38956 52.2823 9.60902 51.9618 11.0872 51.74C12.5902 51.4937 14.0194 51.3705 15.3745 51.3705ZM15.1157 62.31C14.007 62.31 13.4526 62.7165 13.4526 63.5295C13.4526 64.3426 13.8838 64.749 14.7461 64.749C15.2142 64.749 15.596 64.6752 15.8917 64.5274C16.212 64.3796 16.4952 64.1823 16.7416 63.9359V62.31H15.1157Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M35.405 61.8664C35.405 62.6549 35.8118 63.0491 36.6249 63.0491C36.8958 63.0491 37.1914 62.975 37.5116 62.8272C37.8319 62.6794 38.0783 62.5071 38.2508 62.31V51.74H47.1945V69.2579H38.8051L38.6203 68.26C37.9797 68.6542 37.1543 68.9869 36.1441 69.2579C35.1586 69.5042 34.0746 69.6274 32.892 69.6274C30.9209 69.6274 29.3563 69.0484 28.1983 67.8904C27.0404 66.7324 26.4616 65.0446 26.4616 62.8272V51.74H35.405V61.8664Z" fill="white"/>
+<path d="M52.4425 31.044C54.5366 31.044 56.0519 31.5984 56.9881 32.7071C57.9244 33.7912 58.3924 35.4421 58.3924 37.6595V46.5296L58.5772 46.4924V51.74H62.1621L61.9773 58.1707H58.5772V61.9033C58.5772 62.9381 59.1563 63.4555 60.3143 63.4555C61.0283 63.4555 61.7207 63.3475 62.3917 63.1322C62.2142 62.3286 62.1253 61.4508 62.1253 60.499C62.1253 57.4685 63.0245 55.1894 64.8231 53.6619C66.6463 52.1344 69.4182 51.3705 73.1385 51.3705C80.5052 51.3705 84.1884 54.4134 84.1884 60.499C84.1884 66.5845 80.5052 69.6274 73.1385 69.6274C69.4181 69.6274 66.6463 68.8636 64.8231 67.336C63.722 66.4009 62.9587 65.1839 62.5317 63.6854V68.6295C61.768 68.9498 60.9549 69.1962 60.0927 69.3687C59.2303 69.5411 58.2323 69.6274 57.0989 69.6274C54.4134 69.6274 52.4917 68.9745 51.3337 67.6688C50.2004 66.363 49.6335 64.6014 49.6335 62.384V58.1707H47.5272V51.74H49.6335V38.7314C49.6335 38.3372 49.5597 38.0536 49.4119 37.8811C49.2887 37.7087 49.0175 37.6227 48.5988 37.6227C48.2046 37.6227 47.8597 37.7828 47.564 38.1031V48.9314H39.3227V38.5094C39.3226 37.9182 39.0515 37.6227 38.5095 37.6227C38.0414 37.6227 37.6224 37.8444 37.2528 38.2878V48.9314H28.6791V31.4136H36.9573L37.142 32.4855C37.8319 32.0913 38.6205 31.7586 39.5074 31.4876C40.3944 31.1919 41.4047 31.044 42.538 31.044C43.5727 31.044 44.3857 31.1798 44.977 31.4508C45.5929 31.7218 46.0979 32.1283 46.4921 32.6703C47.2805 32.1775 48.1429 31.7832 49.0791 31.4876C50.04 31.1919 51.1613 31.044 52.4425 31.044ZM73.1385 57.7643C72.5226 57.7643 72.0545 57.9614 71.7342 58.3555C71.4139 58.7497 71.2534 59.4642 71.2534 60.499C71.2534 61.5338 71.4139 62.2482 71.7342 62.6424C72.0545 63.0366 72.5225 63.2339 73.1385 63.2339C73.779 63.2339 74.2593 63.0366 74.5796 62.6424C74.8999 62.2482 75.0603 61.5337 75.0603 60.499C75.0603 59.4642 74.8999 58.7497 74.5796 58.3555C74.2593 57.9614 73.779 57.7644 73.1385 57.7643Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M69.1472 31.044C71.0935 31.044 72.8058 31.3151 74.284 31.8572C75.7623 32.3746 76.9204 33.1878 77.7581 34.2965C78.5957 35.3806 79.0144 36.7727 79.0144 38.4726V48.9314H71.1798L70.8102 47.6747C70.2189 48.1429 69.455 48.5372 68.5188 48.8574C67.6072 49.1531 66.486 49.301 65.1555 49.301C64.0468 49.301 63.0243 49.104 62.0881 48.7098C61.1519 48.3156 60.4006 47.6871 59.8339 46.8248C59.2672 45.9625 58.984 44.8415 58.9839 43.4618C58.9839 41.4908 59.5999 40 60.8318 38.9898C62.0883 37.9797 64.0101 37.4747 66.597 37.4747H70.5143V37.2899C70.5143 37.0189 70.2557 36.7847 69.7383 36.5876C69.2209 36.3659 68.4324 36.2552 67.3729 36.2552C66.4367 36.2552 65.4142 36.3415 64.3056 36.514C63.2216 36.6618 62.1868 36.8835 61.2014 37.1791V32.3747C62.1622 31.9559 63.3817 31.6353 64.8599 31.4136C66.3628 31.1672 67.7921 31.044 69.1472 31.044ZM68.8884 41.9836C67.7797 41.9836 67.2253 42.39 67.2253 43.2031C67.2253 44.0161 67.6565 44.4226 68.5188 44.4226C68.9869 44.4226 69.3687 44.3488 69.6643 44.201C69.9846 44.0532 70.2679 43.8558 70.5143 43.6095V41.9836H68.8884Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M104.515 32.0791C105.008 31.8081 105.661 31.5739 106.474 31.3768C107.312 31.1551 108.186 31.044 109.098 31.044C111.586 31.044 113.409 31.6231 114.567 32.7811C115.725 33.9391 116.304 35.7254 116.304 38.1399V48.9314H107.361V38.879C107.361 38.0414 106.954 37.6227 106.141 37.6227C105.895 37.6227 105.599 37.6965 105.254 37.8443C104.934 37.9921 104.687 38.1647 104.515 38.3618V48.9314H95.5715V27.9575C95.1435 28.198 94.6878 28.4019 94.204 28.5682C93.4403 28.8392 92.5163 28.9746 91.4323 28.9746C90.9999 28.9746 90.5809 28.9546 90.1756 28.9157V31.4136H93.7605L93.5757 37.8443H90.1756V41.5768C90.1756 42.6116 90.7546 43.1291 91.9126 43.1291C92.6764 43.1291 93.4156 43.0059 94.1301 42.7595V48.3031C93.3663 48.6234 92.5533 48.8698 91.691 49.0422C90.8287 49.2147 89.8306 49.301 88.6973 49.301C86.0118 49.301 84.0901 48.6481 82.9321 47.3424C81.7988 46.0366 81.2319 44.2749 81.2319 42.0575V37.8443H79.1256V31.4136H81.2319V28.605H73.508V18.4786C73.508 17.6903 73.1012 17.2962 72.2882 17.2962C72.0418 17.2963 71.7462 17.3701 71.4014 17.5178C71.0811 17.6657 70.8347 17.8383 70.6623 18.0354V28.605H61.7186V11.0872H70.1079L70.2927 12.0851C70.9333 11.7402 71.7957 11.4321 72.8797 11.1611C73.9884 10.8655 75.1835 10.7176 76.4646 10.7176C78.5587 10.7176 80.074 11.272 81.0103 12.3807C81.9712 13.4647 82.4514 15.1156 82.4514 17.3331V27.7294L85.5267 27.1069C85.0036 26.6325 84.5569 26.0608 84.1884 25.3896C83.4986 24.1331 83.1537 22.47 83.1537 20.4004C83.1537 18.2077 83.5233 16.3966 84.2624 14.9677C85.0016 13.5387 86.0118 12.4793 87.293 11.7895C88.5988 11.075 90.0893 10.7176 91.7647 10.7176C92.4052 10.7176 93.0828 10.7792 93.7973 10.9024C94.5118 11.0255 95.1031 11.186 95.5712 11.3831V3.69572H104.515V32.0791ZM94.0193 17.1115C93.4773 17.1115 93.0461 17.3823 92.7258 17.9242C92.4301 18.4662 92.2822 19.2671 92.2822 20.3264C92.2822 21.3859 92.4301 22.0265 92.7258 22.2483C93.0461 22.47 93.4773 22.581 94.0193 22.581C94.3641 22.581 94.6475 22.5316 94.8692 22.4331C95.0909 22.3345 95.3249 22.1991 95.5712 22.0267V17.6658C95.1277 17.2963 94.6105 17.1115 94.0193 17.1115Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M13.3787 10.7176C13.8221 10.7176 14.3149 10.7423 14.8569 10.7916C15.4236 10.8162 15.9411 10.8656 16.4092 10.9395C16.9018 10.9888 17.259 11.0379 17.4808 11.0872H24.6134L24.4658 16.3723H22.544C22.5932 16.5201 22.6427 16.705 22.6919 16.9267C22.7412 17.1237 22.7656 17.3086 22.7656 17.481C22.7655 19.2795 22.2728 20.6963 21.2873 21.7311C20.3264 22.7412 18.7126 23.2462 16.446 23.2462H15.5221C15.1526 23.2216 14.8323 23.1968 14.5614 23.1722C14.2164 23.1969 13.8959 23.2584 13.6003 23.357C13.3293 23.4309 13.1939 23.5911 13.1939 23.8374C13.1939 24.0345 13.2802 24.1702 13.4526 24.2441C13.6251 24.2934 13.8591 24.3181 14.1546 24.3181H17.2592C19.0823 24.3181 20.5481 24.7246 21.6568 25.5376C22.7656 26.326 23.3199 27.5827 23.3199 29.3073C23.3199 31.0073 22.4822 32.3994 20.8069 33.4834C19.1561 34.5675 16.4459 35.1093 12.6763 35.1093C11.814 35.1093 10.8409 35.0724 9.75692 34.9985C8.67284 34.9492 7.6379 34.8508 6.65237 34.7029C5.6669 34.5797 4.89081 34.4196 4.32414 34.2226V29.1225C4.98931 29.3443 5.77769 29.5165 6.68919 29.6397C7.6008 29.7875 8.53726 29.886 9.49815 29.9353C10.459 30.0092 11.3336 30.0465 12.122 30.0465C13.0582 30.0465 13.8837 30.0092 14.5982 29.9353C15.3127 29.8614 15.6701 29.7013 15.6701 29.4549C15.67 29.2579 15.5221 29.1346 15.2265 29.0854C14.9555 29.0607 14.5859 29.0486 14.1178 29.0486H9.90453C7.85964 29.0485 6.3075 28.7774 5.24807 28.2354C4.21331 27.6934 3.69584 26.8188 3.6958 25.6116C3.6958 24.7493 3.95436 24.0345 4.47176 23.4678C4.98916 22.8765 5.70396 22.4453 6.61556 22.1743C5.63004 21.6569 4.91524 21.0288 4.47176 20.2896C4.0283 19.5505 3.8066 18.5771 3.8066 17.3699C3.80664 15.0786 4.64433 13.4033 6.31962 12.3438C7.99501 11.2598 10.3482 10.7176 13.3787 10.7176ZM13.4526 15.4852C12.2454 15.4852 11.6416 15.9902 11.6416 17.0003C11.6416 17.493 11.7771 17.8626 12.048 18.109C12.319 18.3308 12.7874 18.4418 13.4526 18.4418C14.1424 18.4418 14.6106 18.3307 14.8569 18.109C15.1279 17.8873 15.2633 17.5176 15.2633 17.0003C15.2633 16.4583 15.1154 16.0765 14.8198 15.8548C14.5488 15.6085 14.0931 15.4852 13.4526 15.4852Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M50.4466 10.7176C52.393 10.7176 54.1055 10.9887 55.5838 11.5307C57.062 12.0481 58.2199 12.8614 59.0576 13.9701C59.8952 15.0542 60.3143 16.4462 60.3143 18.1462V28.605H52.4793L52.1097 27.3483C51.5184 27.8164 50.7545 28.2107 49.8183 28.531C48.9067 28.8266 47.7857 28.9746 46.4553 28.9746C45.3467 28.9746 44.3241 28.7776 43.3879 28.3834C42.4517 27.9892 41.7 27.3607 41.1333 26.4984C40.5667 25.6361 40.2834 24.5151 40.2834 23.1354C40.2834 21.1644 40.8993 19.6735 42.1313 18.6634C43.3878 17.6533 45.3095 17.1483 47.8964 17.1483H51.8141V16.9635C51.8141 16.6925 51.5552 16.4583 51.0378 16.2612C50.5204 16.0395 49.732 15.9288 48.6727 15.9288C47.7365 15.9288 46.714 16.0151 45.6054 16.1875C44.5213 16.3354 43.4864 16.557 42.5008 16.8527V12.0483C43.4617 11.6294 44.6814 11.3089 46.1597 11.0872C47.6626 10.8408 49.0916 10.7176 50.4466 10.7176ZM50.1878 21.6571C49.0792 21.6571 48.5248 22.0636 48.5248 22.8766C48.5248 23.6897 48.956 24.0961 49.8183 24.0961C50.2864 24.0961 50.6685 24.0224 50.9642 23.8745C51.2844 23.7267 51.5677 23.5294 51.8141 23.283V21.6571H50.1878Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<path d="M40.2466 17.2962C39.335 17.2962 38.3122 17.3578 37.1789 17.481C36.0456 17.6042 35.1341 17.789 34.4442 18.0354V28.605H25.5005V11.0872H34.2595L34.4442 12.0851C35.0848 11.7402 35.9225 11.4321 36.9573 11.1611C38.0167 10.8655 39.1132 10.7176 40.2466 10.7176V17.2962Z" fill="white"/>
+</svg>
+</a><a class="back" href="/">← Zpět na web</a></header>
+<main class="card">
+  <section id="v-login">
+    <p class="k">Pro rodiče</p>
+    <h1>Přihlášení</h1>
+    <p>Přehled toho, jak dětem jde počítání.</p>
+    <form id="f-login" novalidate>
+      <label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" inputmode="email" required>
+      <label for="l-pw">Heslo</label><input id="l-pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Přihlásit se</button>
+      <div class="msg" id="l-msg" role="status" aria-live="polite"></div>
+    </form>
+    <div class="links"><button type="button" data-go="forgot">Zapomněl/a jsem heslo</button><a href="/registrace/">Ještě nemáte účet? Založte rodinu</a></div>
+    <p class="note">Máte zatím jen odkaz rodiče? Otevřete ho a v nastavení rodiny (⚙ Rodina) si připojte e-mail a heslo.</p>
+  </section>
+
+  <section id="v-forgot" hidden>
+    <p class="k">Zapomenuté heslo</p>
+    <h1>Nové heslo</h1>
+    <p>Pošleme vám e-mail s odkazem, přes který si nastavíte nové heslo.</p>
+    <form id="f-forgot" novalidate>
+      <label for="f-email">E-mail</label><input id="f-email" type="email" autocomplete="username" inputmode="email" required>
+      <button class="btn" type="submit">Poslat odkaz</button>
+      <div class="msg" id="f-msg" role="status" aria-live="polite"></div>
+    </form>
+    <div class="links"><button type="button" data-go="login">← Zpět na přihlášení</button></div>
+  </section>
+
+  <section id="v-reset" hidden>
+    <p class="k">Zapomenuté heslo</p>
+    <h1>Nastavte si nové heslo</h1>
+    <form id="f-reset" novalidate>
+      <label for="r-pw">Nové heslo (aspoň 8 znaků)</label><input id="r-pw" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="r-pw2">Heslo ještě jednou</label><input id="r-pw2" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" type="submit">Uložit heslo</button>
+      <div class="msg" id="r-msg" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section id="v-wait" hidden>
+    <p class="k">Chvilku</p>
+    <h1 id="w-title">Přihlašuji…</h1>
+    <div class="msg" id="w-msg" role="status" aria-live="polite"></div>
+    <div class="links"><button type="button" data-go="login" id="w-back" hidden>← Zpět na přihlášení</button></div>
+  </section>
+</main>
+<script>
+(function(){
+var API='https://xjsuqealifhgoydesjlv.supabase.co/functions/v1/api';
+var $=function(s){return document.querySelector(s)};
+function call(fn,args){return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+  .then(function(r){if(!r.ok)throw new Error('Server neodpovídá, zkuste to za chvíli.');return r.json()}).then(function(j){if(!j.ok)throw new Error(j.e||'Něco se nepovedlo.');return j.r})}
+function view(n){['login','forgot','reset','wait'].forEach(function(v){$('#v-'+v).hidden=v!==n});var f=$('#v-'+n+' input');if(f)setTimeout(function(){f.focus()},50)}
+function msg(id,t,ok){var m=$(id);m.textContent=t||'';m.className='msg'+(t?(ok?' ok':' bad'):'')}
+function go(r){try{localStorage.setItem('gma_parent',r.parentUrl)}catch(e){}location.replace(r.parentUrl)}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;
+  if(b.dataset.go==='forgot'&&$('#l-email').value)$('#f-email').value=$('#l-email').value;msg('#f-msg','');view(b.dataset.go)});
+$('#f-login').addEventListener('submit',function(e){e.preventDefault();var b=this.querySelector('button');b.disabled=true;msg('#l-msg','Přihlašuji…',true);
+  call('login',[$('#l-email').value,$('#l-pw').value]).then(go,function(x){b.disabled=false;msg('#l-msg',x.message)})});
+$('#f-forgot').addEventListener('submit',function(e){e.preventDefault();var b=this.querySelector('button');b.disabled=true;msg('#f-msg','Posílám…',true);
+  call('resetPassword',[$('#f-email').value]).then(function(){b.disabled=false;msg('#f-msg','Hotovo. Pokud k e-mailu existuje účet, přijde vám za chvíli zpráva s odkazem. Zkontrolujte i spam.',true)},function(x){b.disabled=false;msg('#f-msg',x.message)})});
+var AT='';
+$('#f-reset').addEventListener('submit',function(e){e.preventDefault();var p=$('#r-pw').value;if(p.length<8){msg('#r-msg','Heslo musí mít aspoň 8 znaků.');return}if(p!==$('#r-pw2').value){msg('#r-msg','Hesla se neshodují.');return}
+  var b=this.querySelector('button');b.disabled=true;msg('#r-msg','Ukládám…',true);
+  call('setPassword',[AT,p]).then(function(r){msg('#r-msg','Heslo je uložené ✓',true);setTimeout(function(){go(r)},700)},function(x){b.disabled=false;msg('#r-msg',x.message)})});
+// návrat z e-mailu: #access_token=…&type=signup|recovery nebo #error=…
+var h=new URLSearchParams(location.hash.replace(/^#/,''));
+if(location.hash)history.replaceState(null,'',location.pathname);
+if(h.get('error')||h.get('error_code')){view('login');msg('#l-msg',/expired|invalid/i.test(h.get('error_code')+h.get('error_description'))?'Odkaz z e-mailu už vypršel nebo byl použitý. Přihlaste se, nebo si nechte poslat nový.':'Odkaz z e-mailu nefunguje. Zkuste to prosím znovu.')}
+else if(h.get('access_token')){AT=h.get('access_token');
+  if(h.get('type')==='recovery')view('reset');
+  else{view('wait');$('#w-title').textContent=h.get('type')==='signup'?'E-mail je potvrzený ✓':'Přihlašuji…';msg('#w-msg','Otevírám přehled rodiny…',true);
+    call('myFamily',[AT]).then(function(r){setTimeout(function(){go(r)},800)},function(x){msg('#w-msg',x.message);$('#w-back').hidden=false})}}
+else view('login');
+})();
+</script>
+</body>
+</html>

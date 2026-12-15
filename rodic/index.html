@@ -170,6 +170,7 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
   <div class="aitext" id="ai-text">Až se načtou výsledky, napíšu, jak dětem počítání jde.</div>
   <div class="aibar"><button class="ghost" id="ai-go" hidden>Vytvořit nové shrnutí</button><span class="small mute" id="ai-note"></span></div>
 </section>
+<div class="card nudge" id="nudge" hidden><div><b>Zajistěte si přístup</b><span>Připojte e-mail a heslo – pak se přihlásíte odkudkoli a heslo si kdykoli obnovíte.</span></div><button class="sbtn" type="button" id="nudge-go">Nastavit</button></div>
 <main id="kids"></main>
 
 <section class="card catc" id="cat">
@@ -186,7 +187,10 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 </section>
 <section class="card fam" id="fam" hidden>
   <h2>Nastavení rodiny</h2>
-  <div class="mylink"><b>Váš odkaz rodiče</b><span>Je to jediný klíč k tomuto přehledu – nikam se nepřihlašujete. Uložte si ho (záložka v prohlížeči, poslat si e-mailem, nebo přidat na plochu).</span><div class="mlb"><button class="ghost" id="ml-copy" type="button">Zkopírovat</button><a class="ghost" id="ml-mail">Poslat si e-mailem</a></div></div>
+  <div class="acct" id="acct"><b>Přihlašování e-mailem</b><span id="acct-st">Načítám…</span>
+    <form id="acct-f" class="acctf" novalidate hidden><label for="ac-email">E-mail</label><input id="ac-email" type="email" autocomplete="username" inputmode="email"><label for="ac-pw">Heslo (aspoň 8 znaků)</label><input id="ac-pw" type="password" autocomplete="new-password" minlength="8"><button class="sbtn" type="submit" id="ac-go">Uložit přihlášení</button></form>
+    <button class="ghost" type="button" id="ac-edit" hidden>Změnit e-mail nebo heslo</button><p class="small" id="ac-msg" role="status" aria-live="polite"></p></div>
+  <div class="mylink"><b>Váš odkaz rodiče</b><span>Přehled jde otevřít i tímhle odkazem, bez přihlášení. Dětem ho nedávejte.</span><div class="mlb"><button class="ghost" id="ml-copy" type="button">Zkopírovat</button><a class="ghost" id="ml-mail">Poslat si e-mailem</a></div></div>
   <h3>Děti v rodině</h3>
   <p class="small mute">Jméno a třída. Při změně třídy se dítěti nastaví výchozí úlohy pro tu třídu (pak je můžete upravit níž).</p>
   <div id="fam-list"></div>
@@ -208,7 +212,7 @@ function runner(){var ok=function(){},ko=function(){};var p=new Proxy({},{get:fu
   return function(){var a=[].slice.call(arguments);call(k,a).then(function(x){ok(x)},function(e){ko(e)})}}});return p}
 window.google={script:{run:new Proxy({},{get:function(t,k){return runner()[k]}})}};
 window.GMA_CALL=call;window.GMA_URL=API;
-if(!r){location.replace('/registrace/');return}
+if(!r){var gp='';try{gp=localStorage.getItem('gma_parent')||''}catch(e){}location.replace(/^https:\/\/grandmathauto\.cz\/rodic\/\?r=\w{20,}$/.test(gp)?gp:'/prihlaseni/');return}try{localStorage.setItem('gma_parent','https://grandmathauto.cz/rodic/?r='+r)}catch(e){}
 })();</script>
 <script>
 {
@@ -481,7 +485,7 @@ async function loadFam(){
   try{const d=await run('getFamilyData',T);
     $('#ptitle').textContent='Rodina '+d.name;kidUrl=d.kidUrl;parentUrl=d.parentUrl;
     setPlayers(d.players);configs={};(d.cfg||[]).forEach(r=>{try{configs[r[0]]=JSON.parse(r[1])}catch(e){}});
-    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);HEISTS=parseRows(d.heists||[]);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();if(!window.__evOpen){window.__evOpen=1;ev('otevreno',BOOT.pages?'pages':'google')}$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
+    sum=parseSum(d.sum);sumLoaded=sum.length>0;rows=parseRows(d.rows);HEISTS=parseRows(d.heists||[]);loaded=true;$('#alert').hidden=true;setTimeout(()=>runAI(false),0);loadWallets();if(!window.__acctL){window.__acctL=1;acctLoad()}if(!window.__evOpen){window.__evOpen=1;ev('otevreno',BOOT.pages?'pages':'google')}$('#pgcta').hidden=!(window.BOOT&&BOOT.pages);
     $('#status').textContent='Aktualizováno '+new Date().toLocaleTimeString(window.LG==='en'?'en-GB':'cs-CZ',{hour:'2-digit',minute:'2-digit'})+' · obnovuje se každou minutu';
     if(!catDirty)render();else{renderKidsOnly()}renderFam()}
   catch(e){$('#alert').hidden=false;$('#alert').textContent=String(e&&e.message||e).includes('Neplatn')?'Tento odkaz pro rodiče neplatí.':'Data se nepodařilo načíst, zkuste stránku obnovit.'}}
@@ -514,6 +518,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.hmore');i
   if(mis)MN[k]=(MN[k]||8)+20;else HN[k]=(HN[k]||Math.max(15,histAll(k,false).filter(p=>p.date===today()).length))+30;
   b.textContent='Načítám…';b.disabled=true;await histLoad(k,mis,mis?MN[k]:HN[k]);
   const box=b.closest('.kcard');const sel=mis?'.mistbox':'.histbox';const el=box&&box.querySelector(sel);if(el)el.innerHTML=mis?mistHTML(k):histHTML(k)});
+let ACCT=null;
+function acctPaint(){const st=$('#acct-st'),f=$('#acct-f'),ed=$('#ac-edit');if(!st)return;
+  if(ACCT&&ACCT.confirmed){st.innerHTML='Přihlašujete se jako <b>'+esc(ACCT.email)+'</b> ✓<br>Na grandmathauto.cz klikněte na „Přihlásit se“. Zapomenuté heslo si obnovíte tamtéž.'+(ACCT.pending?'<br><span class="mute">Změna na '+esc(ACCT.pending)+' čeká na potvrzení v e-mailu.</span>':'');f.hidden=true;ed.hidden=false}
+  else if(ACCT){st.innerHTML='Čekáme na potvrzení: poslali jsme e-mail na <b>'+esc(ACCT.email)+'</b>. Klikněte na odkaz v něm (zkontrolujte i spam). Můžete ho poslat znovu nebo e-mail opravit:';f.hidden=false;ed.hidden=true;$('#ac-email').value=ACCT.email;$('#ac-go').textContent='Poslat znovu'}
+  else{st.textContent='Připojte k rodině e-mail a heslo. Pak se přihlásíte z jakéhokoli zařízení a zapomenuté heslo si obnovíte sami. Oba rodiče můžou používat stejné přihlášení.';f.hidden=false;ed.hidden=true}
+  $('#nudge').hidden=!!(ACCT&&ACCT.confirmed)||!!window.__nudgeOff}
+async function acctLoad(){try{ACCT=await run('loginInfo',T)}catch(e){ACCT=ACCT||null}acctPaint()}
+document.addEventListener('click',e=>{if(e.target.closest('#ac-edit')){$('#acct-f').hidden=false;$('#ac-edit').hidden=true;$('#ac-go').textContent='Uložit přihlášení';$('#ac-email').value=ACCT?ACCT.email:'';$('#ac-email').focus()}
+  if(e.target.closest('#nudge-go')){const f=$('#fam');if(f.hidden)$('#gear').click();setTimeout(()=>$('#acct').scrollIntoView({behavior:'smooth',block:'center'}),60);ev('prihlaseni_nudge')}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='acct-f')return;e.preventDefault();const m=$('#ac-msg'),b=$('#ac-go'),em=$('#ac-email').value.trim(),pw=$('#ac-pw').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){m.textContent='Zadejte platný e-mail.';return}if(pw.length<8){m.textContent='Heslo musí mít aspoň 8 znaků.';return}
+  b.disabled=true;m.textContent='Ukládám…';try{const r=await run('startLogin',T,em,pw);ACCT={email:r.email,confirmed:r.confirmed};$('#ac-pw').value='';
+    m.textContent=r.confirmed?'Přihlášení je nastavené ✓':'Hotovo. Poslali jsme vám e-mail – po kliknutí na odkaz v něm se můžete přihlašovat.';ev('prihlaseni_nastaveno');acctPaint()}
+  catch(x){m.textContent=String(x&&x.message||x)}finally{b.disabled=false}});
 function renderKidsOnly(){const c=catDirty;catDirty=true;render();catDirty=c}
 function renderFam(){const ks=Object.keys(KIDS);
   $('#fam-list').innerHTML=ks.length?ks.map(k=>{const c=KIDS[k];return `<div class="famrow" data-k="${esc(k)}"><span class="av" style="--k:${esc(c.color)}">${esc(c.avatar||(c.name||'?').charAt(0).toUpperCase())}</span><input class="fr-name" maxlength="30" value="${esc(c.name)}" aria-label="Jméno"><select class="fr-grade" aria-label="Třída">${[1,2,3,4,5].map(g=>`<option value="${g}" ${g===(+c.grade||2)?'selected':''}>${g}. třída</option>`).join('')}</select><button class="ghost fr-save" type="button">Uložit</button><button class="ghost fr-del" type="button" aria-label="Smazat ${esc(c.name)}">Smazat</button></div>`}).join(''):'<p class="small mute">Zatím žádné dítě.</p>'}
@@ -663,6 +681,20 @@ table.cat:not(.all) tr.xg{display:none}
   .kc2>h3:first-child{margin-top:0}
 }
 .hzt.tzt{background:#ffd23f2e;color:#ffd23f}
+
+.acct{display:grid;gap:8px;padding:16px;border-radius:12px;background:#ffd23f14;border:1px solid #ffd23f55;margin-bottom:14px}
+.acct>b{font:italic 800 15px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f}
+.acctf{display:grid;gap:6px;margin-top:4px}
+.acctf label{font:italic 800 13px 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb3}
+.acctf input{font:600 17px Barlow,sans-serif;min-height:48px;border-radius:10px;border:1.5px solid #ffffff40;background:#120a2299;color:#fff;padding:0 12px}
+.acctf .sbtn{margin-top:8px;justify-self:start}
+#ac-edit{justify-self:start}
+.nudge{display:flex;gap:16px;align-items:center;justify-content:space-between;border-color:#ffd23f66;background:#ffd23f17}
+.nudge b{display:block;font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;color:#ffd23f}
+.nudge span{display:block;font-size:15px;color:#e9dcff}
+.nudge .sbtn{flex:none}
+.nudge[hidden],.acctf[hidden],#ac-edit[hidden]{display:none!important}
+@media(max-width:520px){.nudge{flex-direction:column;align-items:stretch}}
 </style>
 </body>
 </html>
