@@ -464,14 +464,14 @@ async function runAI(force){
   if(!force){let o=null;try{o=JSON.parse(localStorage.getItem(aik())||'null')}catch(e){}
     if(o&&o.t){$('#ai-text').textContent=o.t;$('#ai-when').textContent='· '+o.w;$('#ai-go').hidden=false;$('#ai').hidden=false;
       if(o.n===rows.length||Date.now()-o.at<20*60000)return}}
-  aiBusy=true;$('#ai-go').hidden=true;$('#ai-note').textContent='';$('#ai-text').textContent='Píšu shrnutí…';
+  aiBusy=true;$('#ai-go').hidden=true;$('#ai-note').textContent='';if(!$('#ai-text').textContent.trim()||$('#ai').hidden||force)$('#ai-text').textContent='Píšu shrnutí… (chvilku to trvá)';$('#ai').hidden=false;
   try{const r=await run('aiSummary',T,JSON.stringify(aiData()),!!force,window.LG||'cs');
     if(r&&!r.t&&/není zapnuté/.test(r.msg||'')){$('#ai').hidden=true}
     else if(!r||!r.t){$('#ai').hidden=false;$('#ai-text').textContent=r&&r.msg||'Shrnutí se nepodařilo vytvořit.'}
     else{$('#ai').hidden=false;ev(force?'ai_nove':'ai_zobrazeno');const t=r.t;$('#ai-text').textContent=t;const d=new Date(r.at||Date.now()),w=d.toLocaleDateString(window.LG==='en'?'en-GB':'cs-CZ')+' '+d.toLocaleTimeString(window.LG==='en'?'en-GB':'cs-CZ',{hour:'2-digit',minute:'2-digit'});$('#ai-when').textContent='· '+w;
       if(r.msg)$('#ai-note').textContent=r.msg;else if(r.left!=null)$('#ai-note').textContent='Dnes ještě '+r.left+'× nové shrnutí.';
       try{localStorage.setItem(aik(),JSON.stringify({t,w,n:rows.length,at:Date.now()}))}catch(e){}}}
-  catch(e){if(/aiSummary|not a function|nenalezen|not found/i.test(String(e&&e.message||e)))$('#ai').hidden=true;else $('#ai-text').textContent='Shrnutí se nepodařilo vytvořit.'}
+  catch(e){$('#ai').hidden=false;$('#ai-text').textContent='Shrnutí se teď nepodařilo načíst. Zkuste to za chvíli.'}
   aiBusy=false;$('#ai-go').hidden=false;
 }
 $('#ai-go').onclick=()=>runAI(true);
