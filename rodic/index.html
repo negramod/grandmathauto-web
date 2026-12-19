@@ -139,6 +139,14 @@ details{margin-top:16px}summary{cursor:pointer;font:600 18px Fredoka;min-height:
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.tbl th{font-weight:600;color:var(--mute);text-align:left;font-size:12px;padding:4px 6px;border-bottom:2px solid var(--edge)}
 .tbl td{padding:6px;border-bottom:1px dashed var(--edge)}.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
+.boss{margin:6px 0 4px}.bwr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin:6px 0;border-radius:12px;background:#ffffff10;border-left:3px solid var(--k)}
+.bwr b{display:block;font-size:15px}.bwr small{display:block;font-size:13px;color:var(--mute)}.bwr .bex{color:inherit;opacity:.85;margin-top:2px}
+.bbtn{flex:none;padding:8px 12px;min-height:40px;border-radius:10px;border:2px solid #3ee0ff;background:#3ee0ff22;color:inherit;font:700 14px Barlow,sans-serif}.bbtn.ghost{border-color:var(--edge);background:transparent;font:700 14px Barlow,sans-serif;text-transform:none;letter-spacing:0}
+.bst{display:grid;gap:4px;padding:12px;margin:6px 0 10px;border-radius:12px;border:2px solid #3ee0ff;background:#3ee0ff14}.bst.done{border-color:#2be38a;background:#2be38a14}.bst small{color:var(--mute);font-size:13px}.bst .bbtn{justify-self:start;margin-top:4px}
+.bpips{display:flex;gap:5px}.bpips i{width:20px;height:8px;border-radius:4px;background:#ffffff26}.bpips i.on{background:#2be38a}
+.bform{padding:12px;margin:6px 0 10px;border-radius:12px;border:2px solid #3ee0ff;background:#3ee0ff10}.bform h4{margin:0 0 4px}.bform label{display:grid;gap:4px;font-size:13px;margin-top:8px}
+.bform select,.bform input{min-height:40px;border-radius:10px;border:1px solid var(--edge);background:#ffffff10;color:inherit;padding:6px 8px;font:inherit}.bform option{color:#111}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bacts{display:flex;gap:8px;margin-top:12px}
 .ins{list-style:none;padding:0;margin:6px 0 0}.ins li{padding:8px 10px;margin:6px 0;border-radius:10px;background:#ffffff10;border-left:3px solid var(--k);font-size:14px}
 .ins li b{font-family:Fredoka;font-weight:600}
 .today{max-height:340px;overflow:auto}
@@ -228,6 +236,33 @@ const SKILLS=[
   ['fracadd',5,'Sčítání zlomků se stejným jmenovatelem','2/7 + 3/7'],['add10000',5,'Sčítání a odčítání do 10 000','4 568 + 2 375']
 ];
 const TL=Object.fromEntries(SKILLS.map(x=>[x[0],x[2].replace(/ \(.*\)$/,'')]));
+// ---------- Zakázka od bosse: dovednosti, které se dají vyčíst z chyb a cíleně procvičit ----------
+// m(q) = patří chybný příklad (text otázky) k dovednosti, g(c,R) = vyrobí příklad dané dovednosti
+const BOSS_MUL=q=>{let x=/^(\d+|\?) × (\d+|\?) =\s*(\d*)\s*$/.exec(q);if(x){const a=x[1]==='?'?+x[3]/+x[2]:+x[1],b=x[2]==='?'?+x[3]/+x[1]:+x[2];return [a,b]}
+  x=/^(\d+) : (\d+) =\s*$/.exec(q);if(x)return [+x[2],+x[1]/+x[2]];return []};
+const BOSS_SK=[
+  {id:'subb',ic:'➖',n:'Odčítání přes desítku',en:'Subtracting across ten',d:'Když se půjčuje z desítek – třeba 71 − 44',ed:'Borrowing from the tens – like 71 − 44',t:['sub','sub20','subx','add1000'],
+    m:q=>{const x=/^(\d+) − (\d+) =\s*$/.exec(q);return !!x&&+x[1]%10<+x[2]%10},
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));for(let i=0;i<200;i++){const a=R(11,M),b=R(M>20&&Math.random()<.7?11:2,a-1);if(a%10<b%10&&b<a)return{t:'sub',parts:[a,'−',b,'=','?'],answers:[a-b]}}return{t:'sub',parts:[13,'−',8,'=','?'],answers:[5]}}},
+  {id:'addc',ic:'➕',n:'Sčítání přes desítku',en:'Adding across ten',d:'Když jednotky dají víc než 10 – třeba 38 + 47',ed:'When the ones make more than 10 – like 38 + 47',t:['add','add20','addx','add1000'],
+    m:q=>{const x=/^(\d+) \+ (\d+) =\s*$/.exec(q);return !!x&&(+x[1]%10)+(+x[2]%10)>=10},
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));for(let i=0;i<200;i++){const a=R(3,M-2),b=R(2,M-a);if(a%10+b%10>=10)return{t:'add',parts:[a,'+',b,'=','?'],answers:[a+b]}}return{t:'add',parts:[8,'+',5,'=','?'],answers:[13]}}},
+  {id:'misss',ic:'🕵️',n:'Chybějící číslo v odčítání',en:'Missing number in subtraction',d:'Rovnice typu ? − 29 = 47',ed:'Equations like ? − 29 = 47',t:['missing'],
+    m:q=>/^(\?|\d+) − (\?|\d+) = \d+$/.test(q.trim()),
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));let s,a,b;for(let i=0;i<60;i++){s=R(Math.max(11,Math.floor(M*.4)),M);a=R(3,s-3);b=s-a;if(a%10+b%10>=10||Math.random()<.25)break}return Math.random()<.6?{t:'missing',parts:['?','−',a,'=',b],answers:[s]}:{t:'missing',parts:[s,'−','?','=',b],answers:[a]}}},
+  {id:'missa',ic:'🕵️',n:'Chybějící číslo ve sčítání',en:'Missing number in addition',d:'Rovnice typu ? + 18 = 45',ed:'Equations like ? + 18 = 45',t:['missing'],
+    m:q=>/^(\?|\d+) \+ (\?|\d+) = \d+$/.test(q.trim()),
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));let s,a,b;for(let i=0;i<60;i++){s=R(Math.max(11,Math.floor(M*.4)),M);a=R(3,s-3);b=s-a;if(a%10+b%10>=10||Math.random()<.25)break}return Math.random()<.5?{t:'missing',parts:['?','+',b,'=',s],answers:[a]}:{t:'missing',parts:[a,'+','?','=',s],answers:[b]}}}
+].concat([2,3,4,5,6,7,8,9].map(N=>({id:'mul'+N,ic:'✖️',n:'Násobilka '+N,en:'Times table '+N,d:N+' × 1 až '+N+' × 10, i rovnice a dělení',ed:N+' × 1 to '+N+' × 10, plus equations and division',t:['mul','mul25','missmul','div'],
+    m:q=>BOSS_MUL(q).includes(N),
+    g:(c,R)=>{const b=R(2,10),r=Math.random();if(r<.6)return Math.random()<.5?{t:'mul',parts:[N,'×',b,'=','?'],answers:[N*b]}:{t:'mul',parts:[b,'×',N,'=','?'],answers:[N*b]};
+      if(r<.85)return Math.random()<.5?{t:'missmul',parts:['?','×',N,'=',N*b],answers:[b]}:{t:'missmul',parts:[N,'×','?','=',N*b],answers:[b]};
+      return{t:'div',parts:[N*b,':',N,'=','?'],answers:[b]}}})));
+const BOSS_SKIP=['lattice','mulseq'];
+// dovednosti, kam patří jeden chybný/správný příklad (konkrétní dovednost, jinak celý typ „t:typ“)
+function bossOf(t,q){if(!t||BOSS_SKIP.includes(t))return [];const L=BOSS_SK.filter(S=>S.t.includes(t)&&S.m(String(q||''))).map(S=>S.id);return L.length?L:['t:'+t]}
+function bossInfo(id){const S=BOSS_SK.find(x=>x.id===id);if(S)return S;if(String(id).startsWith('t:')){const t=id.slice(2),n=(typeof TL!=='undefined'&&TL[t])||t;return{id,ic:'🎯',n,en:n,d:n,ed:n,t:[t]}}return null}
+
 const ORDER=SKILLS.map(x=>x[0]);
 const BASE_KIDS={
   barnabas:{name:'Barnabáš',color:'#ff8a3d',max:100,mix:{add:1,sub:1,missing:2,mul:3,lattice:3,div:0,mulseq:2,sipky:1,pavucina:1,pyramida:1},latA:99,latB:9,grade:3},
@@ -325,6 +360,7 @@ function render(){
       <div class="kcols"><div class="kc1"><div class="kpis"><div class="hi"><b>${tn}</b><span>příkladů dnes</span></div><div><b>${w7}</b><span>za posledních 7 dní</span></div><div><b>${totN}</b><span>příkladů celkem</span></div><div><b>${totN?Math.round(totOk/totN*100)+' %':'–'}</b><span>napoprvé správně</span></div></div>
       <h3>Posledních 14 dní</h3><div class="bars">${bars}</div><div class="blab">${labs}</div>
       <p class="small mute">Zelená = napoprvé správně, červená = s chybou, čárkovaně = denní cíl.</p>
+      ${bossCard(k,c,all)}
       <h3>Co mu nejde <span class="small mute">(14 dní)</span></h3>${ins.length?'<ul class="ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p class="small mute">Zatím nic výrazného – potřebuju víc spočítaných příkladů.</p>'}
       </div><div class="kc2"><h3>Poslední chyby</h3><div class="mistbox">${mistHTML(k)}</div>
       ${misCard(k,c)}
@@ -441,7 +477,34 @@ function misList(g,c){const all=misAll(g),sel=c&&Array.isArray(c.missions)&&c.mi
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix');if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString(window.LG==='en'?'en-US':'cs-CZ');
 
-let WALL={};const misOpen={};
+let WALL={};const misOpen={};const bossOpen={};
+function bossWeak(all){const S={};all.forEach(p=>{if(p.hz||p.tz)return;bossOf(p.t,p.q).forEach(id=>{const o=S[id]||(S[id]={id,n:0,bad:0,ex:[]});o.n++;if(!p.ok){o.bad++;o.ex.push(p)}})});
+  return Object.values(S).filter(o=>o.bad>=2&&bossInfo(o.id)).map(o=>Object.assign(o,{sc:o.bad/(o.n+2),ex:o.ex.slice(-2).reverse()})).sort((a,b)=>b.sc-a.sc||b.bad-a.bad)}
+function bossCard(k,c,all){const B=c.boss&&c.boss.id&&bossInfo(c.boss.sk)?c.boss:null,W=bossWeak(all),top=W.slice(0,4),w=WALL[k];
+  let st='';if(B){const S=bossInfo(B.sk),dd=((w&&w.boss)||{})[B.id]||[],n=+B.days||5,k2=Math.min(n,dd.length),tdy=dd.includes(today());
+    const pips=Array.from({length:n},(x,i)=>`<i class="${i<k2?'on':''}"></i>`).join('');
+    st=k2>=n?`<div class="bst done"><b>✅ Zakázka splněna: ${esc(S.n)}</b><span class="bpips">${pips}</span><small>Všech ${n} dní hotovo${dd.length?' (poslední '+esc(dd.slice().sort().pop().slice(8)+'. '+(+dd.slice().sort().pop().slice(5,7))+'.')+')':''}. Můžete zadat další.</small><button type="button" class="bbtn ghost" data-bcancel="${k}">Skrýt</button></div>`
+      :`<div class="bst"><b>💼 Běží zakázka: ${esc(S.n)}</b><span class="bpips">${pips}</span><small>Splněno ${k2} z ${n} dní${tdy?' · dnešní díl hotový':w?' · dnes ještě ne':''} · ${money(+B.pay||0)} za den + bonus ${money(+B.bonus||0)} na konci</small><button type="button" class="bbtn ghost" data-bcancel="${k}">Zrušit zakázku</button></div>`}
+  const rows=top.length?top.map(o=>{const S=bossInfo(o.id),ex=o.ex.map(p=>esc(fq(p))+(p.given&&p.t!=='lattice'?' <span class="mute">(odpověď '+esc(String(p.given).split(/,\s*/).join(' → '))+')</span>':'')).join(' · ');
+    return `<div class="bwr"><div><b>${S.ic} ${esc(S.n)}</b><small>chyba ${o.bad}× z ${o.n} příkladů · ${Math.round(o.bad/o.n*100)} %</small><small class="bex">${ex}</small></div><button type="button" class="bbtn" data-bpick="${k}|${esc(o.id)}">Zadat jako zakázku</button></div>`}).join('')
+    :'<p class="small mute" style="margin:4px 0">Za posledních 14 dní se žádná chyba neopakuje víc než jednou. 👍</p>';
+  const sel=bossOpen[k];let form='';if(sel){const opts=[...new Set(W.map(o=>o.id).concat(BOSS_SK.map(x=>x.id)))].map(id=>{const S=bossInfo(id),o=W.find(x=>x.id===id);return `<option value="${esc(id)}"${id===sel?' selected':''}>${esc(S.n)}${o?' – chyba '+o.bad+'×':''}</option>`}).join('');
+    form=`<div class="bform"><h4>💼 Nová zakázka od bosse</h4><p class="small mute">Dítě ji uvidí nahoře na nástěnce. Každý den odehraje jednu misi jen z vybrané dovednosti a výplata jde do trezoru jako u ostatních misí. Za poslední den dostane navíc bonus.${B&&((((w&&w.boss)||{})[B.id]||[]).length<(+B.days||5))?' <b>Nahradí běžící zakázku.</b>':''}</p>
+      <label>Co procvičit<select data-bf="sk">${opts}</select></label>
+      <div class="bgrid"><label>Počet dní<select data-bf="days">${[3,5,7,10].map(n=>`<option${n===5?' selected':''}>${n}</option>`).join('')}</select></label>
+      <label>Za každý den ($)<input data-bf="pay" type="number" inputmode="numeric" min="0" max="200" value="30"></label>
+      <label>Bonus na konci ($)<input data-bf="bonus" type="number" inputmode="numeric" min="0" max="500" value="60"></label></div>
+      <div class="bacts"><button type="button" class="bbtn" data-bsave="${k}">Zadat zakázku</button><button type="button" class="bbtn ghost" data-bclose="${k}">Zpět</button></div><p class="small mute" id="bm-${k}" style="margin:6px 0 0"></p></div>`}
+  return `<h3>Kde to drhne <span class="small mute">(14 dní)</span></h3><div class="boss">${st}${form||rows+(top.length?'':`<button type="button" class="bbtn ghost" data-bpick="${k}|${esc(BOSS_SK[0].id)}">Zadat zakázku i tak</button>`)}</div>`}
+async function bossSave(k,boss){const o=Object.assign({},configs[k]||{},{boss});const m=document.getElementById('bm-'+k);if(m)m.textContent='Ukládám…';
+  try{await run('saveConfig',T,k,JSON.stringify(o));configs[k]=o;delete bossOpen[k];render();return true}catch(er){if(m)m.textContent='Uložení se nepodařilo, zkuste to znovu.';return false}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bpick],[data-bsave],[data-bclose],[data-bcancel]');if(!b)return;
+  if(b.dataset.bpick){const [k,id]=b.dataset.bpick.split('|');bossOpen[k]=id;render();return}
+  if(b.dataset.bclose){delete bossOpen[b.dataset.bclose];render();return}
+  if(b.dataset.bcancel){const k=b.dataset.bcancel;if(b.dataset.sure!=='1'&&!b.closest('.bst.done')){b.dataset.sure='1';b.textContent='Opravdu zrušit?';return}bossSave(k,null);return}
+  if(b.dataset.bsave){const k=b.dataset.bsave,f=b.closest('.bform'),v=n=>f.querySelector(`[data-bf="${n}"]`).value;const S=bossInfo(v('sk'));if(!S)return;
+    const cl=(x,a,z)=>Math.max(a,Math.min(z,Math.round(+x||0)));b.disabled=true;
+    const ok=await bossSave(k,{id:'b'+Date.now().toString(36),sk:S.id,n:S.n,days:cl(v('days'),1,14),pay:cl(v('pay'),0,200),bonus:cl(v('bonus'),0,500),from:today()});if(!ok)b.disabled=false}});
 function misCard(k,c){const g=c.grade||KIDS[k].grade||2,all=misAll(g),sel=Array.isArray(c.missions)&&c.missions.length?c.missions:null,dly=c.daily||'',auto=misDaily(g,c),w=WALL[k];
   return `<details class="more mis" data-mo="${k}"${misOpen[k]?' open':''}><summary>Mise a lup${w?` <span class="mute">(${money(w.bal)} v sejfu)</span>`:''}</summary>
   <p class="small mute" style="margin:0 0 8px">Zaškrtnuté mise dítě uvidí na nástěnce. Každá mise má zaměření (4 ze 6 příkladů), zbytek doplní úlohy z katalogu níž. Mise dne vyplácí dvojnásobek – nastavte ji na to, co potřebuje trénovat.</p>

@@ -764,6 +764,7 @@ addEventListener('online',flush);
 /* ---------- příklady ---------- */
 const F=(n,d)=>({f:[n,d]});
 function gen(t,c){
+  if(typeof t==='string'&&t.startsWith('b:')){const id=t.slice(2);if(id.startsWith('t:'))return gen(id.slice(2),c);const S=BOSS_SK.find(x=>x.id===id);if(S){const o=S.g(c,R);return Object.assign(o,{ans:o.answers.join(', ')})}t='add'}
   const M=c.max,P=(parts,answers,x)=>Object.assign({t,parts,answers,ans:answers.join(', ')},x||{});
   const pick=a=>a[R(0,a.length-1)];
   const addsub=(max,mode,cross,lo=1)=>{for(let g=0;g<300;g++){const plus=mode==='+'?true:mode==='-'?false:Math.random()<.5;
@@ -989,7 +990,7 @@ function plan(n){const m=cfg(kid).mix,list=[];ORDER.forEach(t=>{for(let i=0;i<(+
   for(let i=0;i<out.length;i++){if(out[i]!=='mulseq')continue;const b=Math.floor(i/10)*10,cnt=out.slice(b,i).filter(t=>t==='mulseq').length;
     if(cnt>=2||out[i-1]==='mulseq')out[i]=others.length?others[R(0,others.length-1)]:'add'}
   return out}
-function startPlay(id){free=false;if(id)LS.set(curMisKey(),{date:today(),id});ev(id?'mise_start':'mise_pokracuje',curMisId());queue=weakMix(planMis(curMisId(),30));show('play');nextProblem()}
+function startPlay(id){free=false;if(id)LS.set(curMisKey(),{date:today(),id});ev(id?'mise_start':'mise_pokracuje',curMisId());queue=curMisId()==='boss'?planMis('boss',30):weakMix(planMis(curMisId(),30));show('play');nextProblem()}
 function nextProblem(){
   let t=queue.shift();if(!t){queue=planMis(curMisId(),30);t=queue.shift()}
   let p;
@@ -1442,6 +1443,33 @@ const isCh=id=>{const c=cfg(kid);return misList(c.grade,c).some(M=>M.id===id&&M.
 function misDaily(g,c){const L=misList(g,c).filter(M=>M.id!=='mix'&&!M.ch);if(c&&c.daily&&L.some(M=>M.id===c.daily))return c.daily;if(!L.length)return 'mix';const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[doy%L.length].id}
 const money=n=>'$'+Math.round(n).toLocaleString(window.LG==='en'?'en-US':'cs-CZ');
 
+// ---------- Zakázka od bosse: dovednosti, které se dají vyčíst z chyb a cíleně procvičit ----------
+// m(q) = patří chybný příklad (text otázky) k dovednosti, g(c,R) = vyrobí příklad dané dovednosti
+const BOSS_MUL=q=>{let x=/^(\d+|\?) × (\d+|\?) =\s*(\d*)\s*$/.exec(q);if(x){const a=x[1]==='?'?+x[3]/+x[2]:+x[1],b=x[2]==='?'?+x[3]/+x[1]:+x[2];return [a,b]}
+  x=/^(\d+) : (\d+) =\s*$/.exec(q);if(x)return [+x[2],+x[1]/+x[2]];return []};
+const BOSS_SK=[
+  {id:'subb',ic:'➖',n:'Odčítání přes desítku',en:'Subtracting across ten',d:'Když se půjčuje z desítek – třeba 71 − 44',ed:'Borrowing from the tens – like 71 − 44',t:['sub','sub20','subx','add1000'],
+    m:q=>{const x=/^(\d+) − (\d+) =\s*$/.exec(q);return !!x&&+x[1]%10<+x[2]%10},
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));for(let i=0;i<200;i++){const a=R(11,M),b=R(M>20&&Math.random()<.7?11:2,a-1);if(a%10<b%10&&b<a)return{t:'sub',parts:[a,'−',b,'=','?'],answers:[a-b]}}return{t:'sub',parts:[13,'−',8,'=','?'],answers:[5]}}},
+  {id:'addc',ic:'➕',n:'Sčítání přes desítku',en:'Adding across ten',d:'Když jednotky dají víc než 10 – třeba 38 + 47',ed:'When the ones make more than 10 – like 38 + 47',t:['add','add20','addx','add1000'],
+    m:q=>{const x=/^(\d+) \+ (\d+) =\s*$/.exec(q);return !!x&&(+x[1]%10)+(+x[2]%10)>=10},
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));for(let i=0;i<200;i++){const a=R(3,M-2),b=R(2,M-a);if(a%10+b%10>=10)return{t:'add',parts:[a,'+',b,'=','?'],answers:[a+b]}}return{t:'add',parts:[8,'+',5,'=','?'],answers:[13]}}},
+  {id:'misss',ic:'🕵️',n:'Chybějící číslo v odčítání',en:'Missing number in subtraction',d:'Rovnice typu ? − 29 = 47',ed:'Equations like ? − 29 = 47',t:['missing'],
+    m:q=>/^(\?|\d+) − (\?|\d+) = \d+$/.test(q.trim()),
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));let s,a,b;for(let i=0;i<60;i++){s=R(Math.max(11,Math.floor(M*.4)),M);a=R(3,s-3);b=s-a;if(a%10+b%10>=10||Math.random()<.25)break}return Math.random()<.6?{t:'missing',parts:['?','−',a,'=',b],answers:[s]}:{t:'missing',parts:[s,'−','?','=',b],answers:[a]}}},
+  {id:'missa',ic:'🕵️',n:'Chybějící číslo ve sčítání',en:'Missing number in addition',d:'Rovnice typu ? + 18 = 45',ed:'Equations like ? + 18 = 45',t:['missing'],
+    m:q=>/^(\?|\d+) \+ (\?|\d+) = \d+$/.test(q.trim()),
+    g:(c,R)=>{const M=Math.max(20,Math.min(100,+c.max||20));let s,a,b;for(let i=0;i<60;i++){s=R(Math.max(11,Math.floor(M*.4)),M);a=R(3,s-3);b=s-a;if(a%10+b%10>=10||Math.random()<.25)break}return Math.random()<.5?{t:'missing',parts:['?','+',b,'=',s],answers:[a]}:{t:'missing',parts:[a,'+','?','=',s],answers:[b]}}}
+].concat([2,3,4,5,6,7,8,9].map(N=>({id:'mul'+N,ic:'✖️',n:'Násobilka '+N,en:'Times table '+N,d:N+' × 1 až '+N+' × 10, i rovnice a dělení',ed:N+' × 1 to '+N+' × 10, plus equations and division',t:['mul','mul25','missmul','div'],
+    m:q=>BOSS_MUL(q).includes(N),
+    g:(c,R)=>{const b=R(2,10),r=Math.random();if(r<.6)return Math.random()<.5?{t:'mul',parts:[N,'×',b,'=','?'],answers:[N*b]}:{t:'mul',parts:[b,'×',N,'=','?'],answers:[N*b]};
+      if(r<.85)return Math.random()<.5?{t:'missmul',parts:['?','×',N,'=',N*b],answers:[b]}:{t:'missmul',parts:[N,'×','?','=',N*b],answers:[b]};
+      return{t:'div',parts:[N*b,':',N,'=','?'],answers:[b]}}})));
+const BOSS_SKIP=['lattice','mulseq'];
+// dovednosti, kam patří jeden chybný/správný příklad (konkrétní dovednost, jinak celý typ „t:typ“)
+function bossOf(t,q){if(!t||BOSS_SKIP.includes(t))return [];const L=BOSS_SK.filter(S=>S.t.includes(t)&&S.m(String(q||''))).map(S=>S.id);return L.length?L:['t:'+t]}
+function bossInfo(id){const S=BOSS_SK.find(x=>x.id===id);if(S)return S;if(String(id).startsWith('t:')){const t=id.slice(2),n=(typeof TL!=='undefined'&&TL[t])||t;return{id,ic:'🎯',n,en:n,d:n,ed:n,t:[t]}}return null}
+
 // ---------- mise, lup a trezor ----------
 const curMisKey=()=>'pc_cm_'+kid;
 function curMisId(){const o=LS.get(curMisKey(),null);return o&&o.date===today()?o.id:'mix'}
@@ -1472,11 +1500,17 @@ function zakUnlock(id){const item='unlock_'+id;const w=wal();if(!(w.owned||[]).i
   ev('zakazka_splnena',id);if(hasGS()&&FAM_T){const k=kid;google.script.run.withSuccessHandler(w2=>{walSet(k,w2)}).withFailureHandler(()=>{}).walletUnlock(k,FAM_T,item)}}
 function zakPop(v){const d=document.createElement('div');d.className='vyay';d.innerHTML=`<div class="vyin"><i>${tl('ZAKÁZKA SPLNĚNA – ODEMČENO','JOB DONE – UNLOCKED')}</i><img src="${vImg(v)}" alt=""><b>${esc(vName(v))}</b><small class="zpsub">${tl('Teď si ho můžeš v Autosalonu koupit nebo ukrást.','Now you can buy or steal it in the car shop.')}</small><button type="button" class="btn">${tl('Paráda! Jdu do trezoru','Awesome! To the safe')}</button></div>`;
   document.body.appendChild(d);try{snd('win')}catch(e){}d.addEventListener('click',()=>{d.remove();if(doneStage==='loot'&&LOOT&&!TZ)tzStart()})}
-function misById(id){if(id==='zak'){const Z=zakMis();if(Z)return Z}const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)||MIX_M}
+function bossCfg(){const B=cfg(kid).boss;return B&&B.id&&B.sk&&bossInfo(B.sk)?B:null}
+function bossDays(B){const sv=((wal().boss||{})[B.id])||[],lo=LS.get('pc_boss_'+kid,{})[B.id]||[];return [...new Set(sv.concat(lo))]}
+function bossMis(){const B=bossCfg();if(!B)return null;const S=bossInfo(B.sk),dd=bossDays(B),n=Math.max(1,+B.days||5),k=Math.min(n,dd.length),last=k===n-1;
+  return{id:'boss',ic:'💼',n:tl('Zakázka od bosse','Job from the boss'),d:tl(S.n,S.en),dd:tl(S.d,S.ed),f:[],pay:(dd.includes(today())||k>=n)?MIX_M.pay:Math.max(0,+B.pay||0)+(last?Math.max(0,+B.bonus||0):0),bk:B,sk:B.sk,k,days:n,last,done:k>=n,today:dd.includes(today())}}
+function bossMark(B){const o=LS.get('pc_boss_'+kid,{}),L=o[B.id]||[];if(!L.includes(today()))L.push(today());o[B.id]=L;LS.set('pc_boss_'+kid,o);
+  walEarn([{id:'bs_'+B.id+'_'+today(),druh:'mise',mise:'boss:'+B.id,castka:0,date:today()}]);ev('boss_den',B.sk+' '+bossDays(B).length+'/'+B.days)}
+function misById(id){if(id==='boss'){const B=bossMis();if(B)return B}if(id==='zak'){const Z=zakMis();if(Z)return Z}const c=cfg(kid);return misAll(c.grade).find(M=>M.id===id)||MIX_M}
 function mdGet(){const o=LS.get('pc_md_'+kid,null);return o&&o.date===today()?o:{date:today(),c:{}}}
 function payOf(M,daily){return daily?M.pay*2:M.pay}
 function deckOf(mix,skip){const L=[];ORDER.forEach(t=>{if(t==='mulseq'||(skip&&skip.includes(t)))return;for(let i=0;i<(+mix[t]||0);i++)L.push(t)});for(let i=L.length-1;i>0;i--){const j=R(0,i);[L[i],L[j]]=[L[j],L[i]]}return L}
-function planMis(id,n){const c=cfg(kid),M0=misById(id),out=[];if(id==='zak'&&M0.zk){for(let i=0;i<n;i++)out.push(M0.f[R(0,M0.f.length-1)]);return out}const M=Object.assign({},M0,{f:isCh(id)?(M0.f||[]):misF(M0,c)});
+function planMis(id,n){const c=cfg(kid),M0=misById(id),out=[];if(id==='boss'&&M0.sk){for(let i=0;i<n;i++)out.push('b:'+M0.sk);return out}if(id==='zak'&&M0.zk){for(let i=0;i<n;i++)out.push(M0.f[R(0,M0.f.length-1)]);return out}const M=Object.assign({},M0,{f:isCh(id)?(M0.f||[]):misF(M0,c)});
   if(!M.f.length){let d=[];for(let i=0;i<n;i++){if(!d.length)d=deckOf(c.mix);out.push(d.shift()||'add')}return out}
   let d=[];for(let i=0;i<n;i++){if(i%3===2){if(!d.length)d=deckOf(c.mix,M.f);if(d.length){out.push(d.shift());continue}}out.push(M.f[R(0,M.f.length-1)])}return out}
 // peněženka: lokálně + server (list „lup“)
@@ -1495,12 +1529,17 @@ addEventListener('online',walFlush);
 function openBoard(){ev('nastenka');const c=cfg(kid),L=misList(c.grade,c),dly=misDaily(c.grade,c),md=mdGet();show('board');walPaint();
   const Z=zakMis();let zh='';if(Z){const v=VEH.find(x=>x.id===Z.zk);zh=Z.done?`<div class="zcard done"><span class="ztag">${tl('ZAKÁZKA TÝDNE','JOB OF THE WEEK')}</span><div class="zimg" style="background-image:url('${vImg(v)}')"></div><div class="zt"><b>🔓 ${esc(vName(v))}</b><small>${tl('Splněno! Vozidlo je odemčené v Autosalonu. Nová zakázka v pondělí.','Done! The ride is unlocked in the car shop. New job on Monday.')}</small></div></div>`
     :`<button type="button" class="zcard" data-m="zak"><span class="ztag">${tl('ZAKÁZKA TÝDNE','JOB OF THE WEEK')} · ${tl('zbývá '+zakDaysLeft()+' '+(zakDaysLeft()===1?'den':zakDaysLeft()<5?'dny':'dní'),zakDaysLeft()+' days left')}</span><div class="zimg" style="background-image:url('${vImg(v)}')"><span class="zlock">🔒</span></div><div class="zt"><b>${Z.ic} ${esc(Z.n)}</b><small>${esc(Z.d)} · ${tl('odemkne','unlocks')}: <b>${esc(vName(v))}</b></small></div><span class="mpay">${money(Z.pay)}<small>do trezoru</small></span></button>`}
+  const BM=bossMis();if(BM){const pips=Array.from({length:BM.days},(x,i)=>`<i class="${i<BM.k?'on':''}"></i>`).join('');
+    const bh=BM.done?`<div class="zcard boss done"><span class="ztag">💼 ${tl('ZAKÁZKA OD BOSSE','JOB FROM THE BOSS')}</span><div class="zt"><b>✅ ${esc(BM.d)}</b><small>${tl('Splněno! Boss je spokojený. Další zakázku ti zadá, až bude chtít.','Done! The boss is happy. A new job comes when the boss says so.')}</small><span class="bpips">${pips}</span></div></div>`
+      :BM.today?`<div class="zcard boss done"><span class="ztag">💼 ${tl('ZAKÁZKA OD BOSSE','JOB FROM THE BOSS')} · ${tl('den','day')} ${BM.k}/${BM.days}</span><div class="zt"><b>${esc(BM.d)}</b><small>${tl('Dnešní díl máš hotový. Další díl zítra!','Today\'s part is done. Next part tomorrow!')}</small><span class="bpips">${pips}</span></div></div>`
+      :`<button type="button" class="zcard boss" data-m="boss"><span class="ztag">💼 ${tl('ZAKÁZKA OD BOSSE','JOB FROM THE BOSS')} · ${tl('den','day')} ${BM.k+1}/${BM.days}</span><div class="zt"><b>${esc(BM.d)}</b><small>${esc(BM.dd)}${BM.last?' · <b>'+tl('poslední den – s bonusem!','last day – with a bonus!')+'</b>':''}</small><span class="bpips">${pips}</span></div><span class="mpay">${money(BM.pay)}<small>do trezoru</small></span></button>`;
+    zh=bh+zh}
   $('#zak').innerHTML=zh;
   $('#mlist').innerHTML=L.map(M=>{const cnt=md.c[M.id]||0,isD=M.id===dly,p=payOf(M,isD),used=M.id!=='mix'&&cnt>0;
     return `<button type="button" class="mcard${isD?' dly':''}${M.ch?' ch':''}${used?' used':''}" data-m="${M.id}"${used?' disabled aria-label="'+esc(M.n)+' – dnes splněno"':''}>${isD&&!used?'<span class="mtag">MISE DNE ×2</span>':''}${M.ch&&!used?'<span class="mtag chtag">🧩 '+tl('VÝZVA · MIMO LÁTKU','CHALLENGE · NOT IN CLASS YET')+'</span>':''}${used?'<span class="stamp">SPLNĚNO</span>':''}<span class="mic" aria-hidden="true">${M.ic}</span><span class="mt"><b>${esc(M.n)}</b><small>${esc(M.d)}</small>${M.id==='mix'?'<i>Volná jízda – můžeš pořád'+(cnt?' · dnes '+cnt+'×':'')+'</i>':''}</span><span class="mpay">${money(p)}<small>${used?'dnes hotovo':'do trezoru'}</small></span></button>`}).join('');
   const nd=L.filter(M=>M.id!=='mix'&&!M.ch),dn=nd.filter(M=>md.c[M.id]).length;$('#b-prog').textContent=nd.length?(dn>=nd.length?'Nástěnka vyloupená! Zítra bude zase plná – a Myšmaš jede pořád.':'Dnes splněno '+dn+' z '+nd.length+' misí. Zítra se nástěnka obnoví.'):''}
 $('#mlist').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(b&&!b.disabled)startPlay(b.dataset.m)});
-$('#zak').addEventListener('click',e=>{const b=e.target.closest('button.zcard');if(b)startPlay('zak')});
+$('#zak').addEventListener('click',e=>{const b=e.target.closest('button.zcard');if(b)startPlay(b.dataset.m||'zak')});
 $('#bback').onclick=()=>{show('home');renderHome()};
 // lup po misi → trezor nebo rovnou do sejfu
 let LOOT=null,doneStage='',TZ=null;
@@ -1509,6 +1548,7 @@ function lootNew(busted){const M=misById(curMisId()),c=cfg(kid),md=mdGet(),cnt=m
   if(busted){LOOT=null;LS.set('pc_loot_'+kid,null);doneStage='banked';
     $('#d-loot').innerHTML=`<div class="lootc lost"><i>LUP ZABAVEN</i><b>${money(0)}</b><small>${tl('Chytila tě policie a vzala ti '+money(amt)+'. Příště jim ujeď!','The police caught you and took '+money(amt)+'. Get away from them next time!')}</small></div>`;
     $('#more').textContent='Další mise';$('#home2').textContent='Domů';$('#home2').hidden=false;return}
+  if(M.id==='boss'&&M.bk&&!M.today)bossMark(M.bk);
   LOOT={id:'L'+kid.slice(0,10)+Date.now().toString(36),mis:M.id,n:M.n,amt,isD,date:today()};LS.set('pc_loot_'+kid,LOOT);lootPaint();
   if(M.id==='zak'&&M.zk&&!vUnl(M.zk)){zakUnlock(M.zk);const v=VEH.find(x=>x.id===M.zk);if(v)setTimeout(()=>zakPop(v),400)}}
 function lootPaint(){if(!LOOT)return;doneStage='loot';
@@ -2097,6 +2137,10 @@ body.tzon #pback{visibility:hidden}
 
 .zcard{position:relative;display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;width:100%;margin:0 0 14px;padding:12px;border-radius:18px;border:2px solid #ffd23f;background:linear-gradient(135deg,#3a1d5c,#1e0f36);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 0 18px #ffd23f40}
 .zcard.done{border-color:#2be38a;box-shadow:none;cursor:default}
+.zcard.boss{grid-template-columns:1fr auto;padding-top:18px;border-color:#3ee0ff;box-shadow:0 0 18px #3ee0ff55;background:linear-gradient(135deg,#123a5c,#1e0f36)}
+.zcard.boss .ztag{background:#3ee0ff}
+.zcard.boss.done .ztag{background:#2be38a}
+.bpips{display:flex;gap:5px;margin-top:8px}.bpips i{width:18px;height:8px;border-radius:4px;background:#ffffff26}.bpips i.on{background:#2be38a}
 .ztag{position:absolute;top:-11px;left:12px;padding:2px 8px;border-radius:6px;background:#ffd23f;color:#1a0b2e;font:400 13px Anton,Impact,sans-serif;letter-spacing:.04em}.zcard.done .ztag{background:#2be38a}
 .zimg{position:relative;width:96px;height:96px;border-radius:12px;background:center/cover;box-shadow:inset 0 0 0 2px #ffffff22}
 .zcard:not(.done) .zimg{filter:saturate(.75)}.zlock{position:absolute;right:-6px;bottom:-6px;font-size:22px;filter:drop-shadow(0 2px 2px #000)}
